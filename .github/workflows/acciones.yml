@@ -29,7 +29,7 @@ jobs:
         run: |
           git config user.name "acciones-bot"
           git config user.email "acciones-bot@users.noreply.github.com"
-          git add data
+          git add -A data
           if git diff --cached --quiet; then echo "Sin cambios"; exit 0; fi
           git commit -q -m "Acciones $(TZ=America/Argentina/Buenos_Aires date +'%Y-%m-%d %H:%M')"
           git pull -q --rebase origin "$GITHUB_REF_NAME" || true

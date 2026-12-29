@@ -118,9 +118,11 @@ def historia(ticker, desde, hasta):
     if not j or j.get("s") != "ok" or not j.get("t"):
         return {}
     out = {}
-    for t, c, v in zip(j["t"], j["c"], j.get("v") or [0] * len(j["t"])):
+    n = len(j["t"])
+    o, h, l, v = (j.get(k) or [None] * n for k in ("o", "h", "l", "v"))
+    for i, (t, c) in enumerate(zip(j["t"], j["c"])):
         if c and c > 0:
-            out[dia(t)] = (c, v or 0)
+            out[dia(t)] = (c, v[i] or 0, o[i] or c, h[i] or c, l[i] or c)
     return out
 
 
@@ -203,6 +205,21 @@ def a_valor(dic, fechas):
     return out
 
 
+def rsi(c, n=14):
+    """RSI de Wilder sobre los cierres."""
+    if len(c) <= n:
+        return None
+    sub = baj = 0.0
+    for a, b in zip(c[:n], c[1:n + 1]):
+        sub += max(b - a, 0)
+        baj += max(a - b, 0)
+    sub, baj = sub / n, baj / n
+    for a, b in zip(c[n:], c[n + 1:]):
+        sub = (sub * (n - 1) + max(b - a, 0)) / n
+        baj = (baj * (n - 1) + max(a - b, 0)) / n
+    return 100.0 if baj == 0 else 100 - 100 / (1 + sub / baj)
+
+
 def r4(x, d=4):
     return None if x is None else round(x, d)
 
@@ -239,6 +256,9 @@ def metricas(fechas, cierres, montos, ccl, merval, anio_ant):
     m["monto20"] = round(sum(ult) / len(ult)) if ult else 0
     m["ruedas"] = n
     m["spark"] = [round(x, 2) for x in c[-126:]]
+    m["rsi"] = r4(rsi(c), 1)
+    m["vs_ma50"] = r4(c[-1] / (sum(c[-50:]) / 50) - 1) if n >= 50 else None
+    m["vs_ma200"] = r4(c[-1] / (sum(c[-200:]) / 200) - 1) if n >= 200 else None
     return m
 
 
@@ -266,7 +286,7 @@ def main():
         return 1
     ultima = max(max(h) for h in hist.values())
 
-    filas, series = [], {}
+    filas, series, velas = [], {}, {}
     for t, h in hist.items():
         p = pan[t]
         fechas = sorted(h)
@@ -299,6 +319,9 @@ def main():
                   "cap": fi.get("cap") or None, "op_pct": round(con_op_ano / min(250, len(vols)), 2)})
         filas.append(m)
         series[t] = {f: h[f][0] for f in fechas}
+        dec = 2 if cier[-1] < 100 else 1
+        velas[t] = {"t": t, "fechas": fop, "o": [round(h[f][2], dec) for f in fop], "h": [round(h[f][3], dec) for f in fop],
+                    "l": [round(h[f][4], dec) for f in fop], "c": [round(h[f][0], dec) for f in fop], "v": [h[f][1] for f in fop]}
 
     filas.sort(key=lambda x: (x["panel"] != "lider", -(x["monto20"] or 0)))
     # referencias: Merval y CCL en el mismo período
@@ -327,6 +350,15 @@ def main():
         json.dump(salida, fh, ensure_ascii=False, separators=(",", ":"))
     with open(os.path.join(DATA, "series.json"), "w", encoding="utf-8") as fh:
         json.dump(ser, fh, ensure_ascii=False, separators=(",", ":"))
+    # velas diarias de cada acción, para la ficha técnica (se borran las de acciones que salieron del universo)
+    dv = os.path.join(DATA, "velas")
+    os.makedirs(dv, exist_ok=True)
+    for f in os.listdir(dv):
+        if f.endswith(".json") and f[:-5] not in velas:
+            os.remove(os.path.join(dv, f))
+    for t, x in velas.items():
+        with open(os.path.join(dv, t + ".json"), "w", encoding="utf-8") as fh:
+            json.dump(x, fh, ensure_ascii=False, separators=(",", ":"))
     lid = sum(1 for f in filas if f["panel"] == "lider")
     print(f"Listo: {len(filas)} acciones ({lid} del panel líder), última rueda {ultima}.")
     return 0

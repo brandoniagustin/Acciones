@@ -139,6 +139,37 @@
   .grafbox{position:relative}
   .grafbox svg{width:100%;height:auto;display:block}
   .grafbox .tip b{margin-bottom:2px}
+  #tabla tbody tr[data-t]{cursor:pointer}
+  .ficha-fondo{position:fixed;inset:0;z-index:100;background:rgba(5,8,12,.62);overflow-y:auto;padding:28px 16px}
+  .ficha-fondo[hidden]{display:none}
+  body.con-ficha{overflow:hidden}
+  .ficha{max-width:1120px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 22px 20px;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+  .fi-cab{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap}
+  .fi-cab h3{margin:0;font-size:28px;font-weight:900;letter-spacing:-.01em}
+  .fi-cab .nom{color:var(--mut);font-size:13px;margin-top:2px}
+  .fi-cab .px{margin-left:auto;text-align:right;font-size:24px;font-weight:800}
+  .fi-cab .px small{display:block;font-size:12.5px;font-weight:500;color:var(--mut)}
+  .fi-x{font:inherit;font-size:20px;line-height:1;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--mut);cursor:pointer;margin-left:8px}
+  .fi-x:hover{color:var(--txt);border-color:var(--line2)}
+  .fi-ctrl{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:14px 0 6px}
+  #fi-ind{display:none;gap:12px;font-size:12.5px;color:var(--mut)} body.fi-avz #fi-ind{display:flex}
+  #fi-ind{flex-wrap:wrap} #fi-ind label{display:flex;gap:5px;align-items:center;cursor:pointer;white-space:nowrap}
+  #fi-box{position:relative} #fi-box svg{width:100%;height:auto;display:block}
+  #fi-macd{display:none!important} body.fi-avz #fi-macd{display:block!important}
+  #fi-tip{position:absolute;pointer-events:none;background:var(--tip);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:12px;white-space:nowrap;display:none;box-shadow:0 6px 24px rgba(0,0,0,.35);z-index:3}
+  #fi-tip b{display:block} #fi-tip span{display:flex;justify-content:space-between;gap:14px} #fi-tip span b{display:inline}
+  #fi-lect{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:14px}
+  .lc{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;min-width:0}
+  .lc .n{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+  .lc .v{font-size:15px;font-weight:800} .lc .v small{font-size:12px;font-weight:500;color:var(--mut)}
+  .lc .d{font-size:12px;color:var(--mut);line-height:1.45}
+  .rng{position:relative;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--down),var(--acc),var(--up));margin:8px 0 2px;opacity:.85}
+  .rng i{position:absolute;top:-4px;width:4px;height:14px;margin-left:-2px;border-radius:2px;background:var(--txt)}
+  .rngd{display:flex;justify-content:space-between}
+  .fi-nota{color:var(--mut);font-size:11.5px;margin-top:12px;line-height:1.5}
+  @media (max-width:1000px){ #fi-lect{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  @media (max-width:700px){ .ficha-fondo{padding:0} .ficha{border-radius:0;min-height:100%;padding:14px 12px} .fi-cab h3{font-size:22px} .fi-cab .px{font-size:19px;margin-left:0;text-align:left;width:100%}
+    .fi-cab{position:relative} .fi-x{position:absolute;right:0;top:0} #fi-lect{grid-template-columns:1fr} #fi-box{overflow-x:auto} #fi-box svg{min-width:640px} }
   @media (max-width:1300px){ .kpis{grid-template-columns:repeat(3,minmax(0,1fr))} .glos{grid-template-columns:repeat(2,minmax(0,1fr))} }
   @media (max-width:700px){ .ctrl input[type=search]{margin-left:0;width:100%} .ctrl .et{display:none} .glos{grid-template-columns:1fr} td svg.sp{width:70px}
     .kpis{grid-template-columns:repeat(2,minmax(0,1fr))} .kpi .v{font-size:21px}
@@ -197,6 +228,20 @@
   </section>
 </main>
 
+<div class="ficha-fondo" id="ficha" hidden>
+  <div class="ficha" role="dialog" aria-label="Ficha de la acción">
+    <div class="fi-cab"><div><h3 id="fi-tk">—</h3><div class="nom" id="fi-nom"></div></div><div class="px" id="fi-px"></div><button class="fi-x" id="fi-x" aria-label="Cerrar">×</button></div>
+    <div class="fi-ctrl">
+      <div class="seg" id="fi-rango"><button data-v="63">3M</button><button data-v="126">6M</button><button data-v="252" class="on">1A</button><button data-v="600">2A</button></div>
+      <div class="seg" id="fi-tipo"><button data-v="linea">Línea</button><button data-v="velas">Velas</button></div>
+      <div id="fi-ind"><label><input type="checkbox" value="ma20"> Media 20</label><label><input type="checkbox" value="ma50"> Media 50</label><label><input type="checkbox" value="ma200"> Media 200</label><label><input type="checkbox" value="bb"> Bandas de Bollinger</label></div>
+    </div>
+    <div id="fi-box"><svg id="fi-graf" viewBox="0 0 1000 430"></svg><svg id="fi-rsi" viewBox="0 0 1000 120"></svg><svg id="fi-macd" viewBox="0 0 1000 140"></svg><div id="fi-tip"></div></div>
+    <div id="fi-lect"></div>
+    <p class="fi-nota">Precios diarios ajustados de BYMA (24 hs). Medias móviles simples de 20, 50 y 200 ruedas; RSI de Wilder de 14 ruedas; MACD 12-26-9. La lectura describe lo que muestran los indicadores y no es una recomendación de compra o venta.</p>
+  </div>
+</div>
+
 <footer>
   Fuente: BYMA (series diarias ajustadas, liquidación a 24 hs, y ficha técnica de cada especie). Dólar cable: AL30 en pesos ÷ AL30 en cable. MSCI Merval: serie del sitio. Rendimientos, volatilidad, caída máxima, beta y correlación son cálculo propio. En el panel general solo se incluyen las acciones que operaron en al menos 120 de las últimas 250 ruedas.
   <div class="aviso-legal">La información es de carácter informativo y no constituye una recomendación de inversión.<br>Informe elaborado por <b>Agustín Brandoni</b>, Contador Público, Magíster en Finanzas e idóneo en mercado de capitales, en base a información pública de BYMA.</div>
@@ -232,6 +277,8 @@ const COLS = {
     {k:"beta",n:"Beta",t:"Sensibilidad a los movimientos del MSCI Merval en el último año."},
     {k:"corr",n:"Correl.",t:"Correlación de las variaciones diarias con el MSCI Merval en el último año."},
     {k:"dist_max",n:"vs máx. 52s",t:"Distancia del precio actual al máximo de las últimas 52 semanas."},
+    {k:"rsi",n:"RSI",t:"RSI de 14 ruedas: arriba de 70 se suele leer como sobrecompra; debajo de 30, como sobreventa."},
+    {k:"vs_ma200",n:"vs media 200",t:"Distancia del precio a su promedio de las últimas 200 ruedas."},
     {k:"monto20",n:"Monto diario",t:"Promedio negociado por día en las últimas 20 ruedas, en pesos."}
   ]
 };
@@ -286,7 +333,8 @@ function celda(a,c){
     if(VISTA==="simple") return `<td>${a.rg==null?"—":`<span class="rg ${"bma"[a.rg]}">${["Bajo","Medio","Alto"][a.rg]}</span>`}</td>`;
     return `<td>${a.vol==null?"—":nf(a.vol*100,0)+"%"}</td>`;
   }
-  if(k==="dd"||k==="dist_max") return `<td>${pc(a[k])}</td>`;
+  if(k==="rsi") return `<td>${a.rsi==null?"—":`<span class="${a.rsi>=70?"neg":a.rsi<=30?"pos":""}">${nf(a.rsi,0)}</span>`}</td>`;
+  if(k==="dd"||k==="dist_max"||k==="vs_ma200") return `<td>${pc(a[k])}</td>`;
   if(k==="beta"||k==="corr") return `<td>${nf(a[k],2)}</td>`;
   if(k==="monto20") return `<td>$ ${mm(a.monto20)}</td>`;
   if(k==="cap") return `<td>${a.cap? (MON==="usd"&&a.ccl ? "US$ "+mm(a.cap/a.ccl) : "$ "+mm(a.cap)) :"—"}</td>`;
@@ -298,7 +346,7 @@ function tabla(){
   const cols=COLS[VISTA], L=filtradas();
   let h="<thead><tr>"+cols.map(c=>`<th data-k="${c.k}" ${c.t?`title="${c.t}"`:""} class="${ORD.k===c.k?"ord":""}">${c.n}${ORD.k===c.k?(ORD.dir>0?" ▲":" ▼"):""}</th>`).join("")+"</tr></thead><tbody>";
   // referencia: Merval y CCL arriba de todo, en la vista avanzada
-  h+=L.map(a=>"<tr>"+cols.map(c=>celda(a,c)).join("")+"</tr>").join("");
+  h+=L.map(a=>`<tr data-t="${a.t}">`+cols.map(c=>celda(a,c)).join("")+"</tr>").join("");
   if(!L.length) h+=`<tr><td colspan="${cols.length}" class="vacio">Ninguna acción cumple los filtros.</td></tr>`;
   $("#tabla").innerHTML=h+"</tbody>";
   $("#tabla").querySelectorAll("th").forEach(th=>{ const c=cols.find(x=>x.k===th.dataset.k); if(c.no) { th.style.cursor="default"; return; }
@@ -363,9 +411,9 @@ function grafico(){
 }
 
 function csv(){
-  const L=filtradas(), cab=["Ticker","Empresa","Sector","Panel","Precio","Hoy","1 semana","1 mes","3 meses","En el año","12 meses","Volatilidad","Caída máxima","Beta","Correlación","Dist. máx. 52s","Monto diario"];
+  const L=filtradas(), cab=["Ticker","Empresa","Sector","Panel","Precio","Hoy","1 semana","1 mes","3 meses","En el año","12 meses","Volatilidad","Caída máxima","Beta","Correlación","Dist. máx. 52s","RSI","vs media 200","Monto diario"];
   const n=v=>v==null?"":String(Math.round(v*1e6)/1e6).replace(".",",");
-  const filas=L.map(a=>[a.t,a.nombre,a.sector,a.panel,n(precio(a)),n(R(a,"d")),n(R(a,"s")),n(R(a,"m")),n(R(a,"t3")),n(R(a,"ytd")),n(R(a,"a12")),n(a.vol),n(a.dd),n(a.beta),n(a.corr),n(a.dist_max),n(a.monto20)]);
+  const filas=L.map(a=>[a.t,a.nombre,a.sector,a.panel,n(precio(a)),n(R(a,"d")),n(R(a,"s")),n(R(a,"m")),n(R(a,"t3")),n(R(a,"ytd")),n(R(a,"a12")),n(a.vol),n(a.dd),n(a.beta),n(a.corr),n(a.dist_max),n(a.rsi),n(a.vs_ma200),n(a.monto20)]);
   const txt="\ufeff"+[cab,...filas].map(f=>f.map(x=>/[;"\n]/.test(x)?`"${x.replace(/"/g,'""')}"`:x).join(";")).join("\n");
   const el=document.createElement("a"); el.href=URL.createObjectURL(new Blob([txt],{type:"text/csv"})); el.download=`acciones_${D.ultima_rueda}${MON==="usd"?"_ccl":""}.csv`; el.click();
 }
@@ -386,6 +434,135 @@ async function cargar(){
   kpis(); tabla();
 }
 
+// ---------- ficha técnica de cada acción ----------
+const FI = {t:null, V:null, rango:252, tipo:null, ind:{ma20:false, ma50:true, ma200:true, bb:false}};
+
+const sma = (c,n) => c.map((_,i)=> i<n-1 ? null : c.slice(i-n+1,i+1).reduce((a,b)=>a+b,0)/n);
+const ema = (c,n) => { const k=2/(n+1), o=[]; let e=null; c.forEach((v,i)=>{ if(v==null){o.push(null);return;} e = e==null ? v : v*k+e*(1-k); o.push(i<n-1?null:e); }); return o; };
+function rsiS(c,n=14){ const o=Array(c.length).fill(null); if(c.length<=n) return o; let s=0,b=0;
+  for(let i=1;i<=n;i++){ const d=c[i]-c[i-1]; s+=Math.max(d,0); b+=Math.max(-d,0); } s/=n; b/=n; o[n]=b?100-100/(1+s/b):100;
+  for(let i=n+1;i<c.length;i++){ const d=c[i]-c[i-1]; s=(s*(n-1)+Math.max(d,0))/n; b=(b*(n-1)+Math.max(-d,0))/n; o[i]=b?100-100/(1+s/b):100; } return o; }
+function macdS(c){ const e12=ema(c,12), e26=ema(c,26), m=c.map((_,i)=>e12[i]!=null&&e26[i]!=null?e12[i]-e26[i]:null);
+  const idx=m.findIndex(x=>x!=null), sig=Array(c.length).fill(null); if(idx>=0){ const s=ema(m.slice(idx),9); s.forEach((v,j)=>sig[idx+j]=v); }
+  return {m, s:sig, h:m.map((v,i)=>v!=null&&sig[i]!=null?v-sig[i]:null)}; }
+function bollS(c,n=20,k=2){ const ma=sma(c,n); return ma.map((m,i)=>{ if(m==null) return null; const w=c.slice(i-n+1,i+1); const sd=Math.sqrt(w.reduce((a,x)=>a+(x-m)**2,0)/n); return [m+k*sd,m-k*sd]; }); }
+
+function calcFicha(V){
+  const c=V.c; V.ma20=sma(c,20); V.ma50=sma(c,50); V.ma200=sma(c,200); V.rsi=rsiS(c); V.macd=macdS(c); V.bb=bollS(c);
+}
+
+async function abrirFicha(t){
+  const a=A.find(x=>x.t===t); if(!a) return;
+  FI.t=t; if(FI.tipo==null) FI.tipo = VISTA==="avanzada" ? "velas" : "linea";
+  $("#ficha").hidden=false; document.body.classList.add("con-ficha");
+  if(location.hash!=="#"+t) history.replaceState(null,"","#"+t);
+  $("#fi-tk").textContent=t; $("#fi-nom").textContent=`${a.nombre} · ${a.sector} · ${a.panel==="lider"?"Panel líder":"Panel general"}`;
+  $("#fi-px").innerHTML=`$ ${nf(a.precio, a.precio<10?3:2)} <small>${pc(a.r_d)} en la rueda</small>`;
+  $("#fi-graf").innerHTML=`<text x="500" y="200" text-anchor="middle" fill="var(--mut)" font-size="14">Cargando…</text>`; $("#fi-rsi").innerHTML=""; $("#fi-macd").innerHTML=""; $("#fi-lect").innerHTML="";
+  document.body.classList.toggle("fi-avz", VISTA==="avanzada");
+  marcar("#fi-tipo",FI.tipo); marcar("#fi-rango",String(FI.rango));
+  try{ FI.V = await fetch(`data/velas/${t}.json?`+(D.actualizado||"")).then(r=>r.json()); }
+  catch(e){ $("#fi-graf").innerHTML=`<text x="500" y="200" text-anchor="middle" fill="var(--mut)" font-size="14">No se pudo cargar la historia de ${t}.</text>`; return; }
+  if(FI.t!==t) return;
+  calcFicha(FI.V); dibujarFicha(); lectura(a);
+}
+function cerrarFicha(){ $("#ficha").hidden=true; document.body.classList.remove("con-ficha"); FI.t=null; history.replaceState(null,"",location.pathname+location.search); }
+
+function dibujarFicha(){
+  const V=FI.V, n=V.c.length, i0=Math.max(0,n-FI.rango), I=[...Array(n-i0).keys()].map(k=>k+i0);
+  const W=1000, ml=8, mr=70, pt=14, Hp=330, Hv=70, H=Hp+Hv+30;
+  const avz = VISTA==="avanzada";
+  const vals=[]; I.forEach(i=>{ vals.push(FI.tipo==="velas"?V.h[i]:V.c[i], FI.tipo==="velas"?V.l[i]:V.c[i]);
+    ["ma20","ma50","ma200"].forEach(k=>{ if(FI.ind[k]&&V[k][i]!=null) vals.push(V[k][i]); }); if(avz&&FI.ind.bb&&V.bb[i]) vals.push(...V.bb[i]); });
+  let y0=Math.min(...vals), y1=Math.max(...vals); const pad=(y1-y0)*0.05||1; y0-=pad; y1+=pad;
+  const step=(W-ml-mr)/I.length, X=j=>ml+(j+0.5)*step, Y=v=>pt+(y1-v)/(y1-y0)*(Hp-pt);
+  const vmax=Math.max(...I.map(i=>V.v[i]))||1, VY=v=>Hp+20+Hv-(v/vmax)*Hv;
+  let g="";
+  // grilla de precios
+  const rango=y1-y0, e=Math.pow(10,Math.floor(Math.log10(rango/5))), paso=[1,2,2.5,5,10].map(m=>m*e).find(s=>rango/s<=6)||e*10;
+  for(let v=Math.ceil(y0/paso)*paso; v<=y1; v+=paso){ g+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--row)"/><text x="${W-mr+6}" y="${Y(v)+4}" font-size="11.5" fill="var(--mut)">${nf(v, v<10?2:0)}</text>`; }
+  // meses en el eje x
+  let mesAnt=""; I.forEach((i,j)=>{ const m=V.fechas[i].slice(0,7); if(m!==mesAnt){ if(mesAnt && (FI.rango<=130 || +m.slice(5)%3===1)) g+=`<line x1="${X(j)}" x2="${X(j)}" y1="${pt}" y2="${Hp+20+Hv}" stroke="var(--row)"/><text x="${X(j)+3}" y="${H-4}" font-size="11" fill="var(--mut)">${["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"][+m.slice(5)-1]}${m.slice(5)==="01"?" "+m.slice(2,4):""}</text>`; mesAnt=m; } });
+  // bandas de Bollinger
+  if(avz&&FI.ind.bb){ const up=[],dn=[]; I.forEach((i,j)=>{ if(V.bb[i]){ up.push(`${X(j)},${Y(V.bb[i][0])}`); dn.unshift(`${X(j)},${Y(V.bb[i][1])}`); } });
+    if(up.length) g+=`<polygon points="${up.join(" ")} ${dn.join(" ")}" fill="#74acdf" fill-opacity=".08" stroke="#74acdf" stroke-opacity=".35"/>`; }
+  // volumen
+  I.forEach((i,j)=>{ const sube=V.c[i]>=(i?V.c[i-1]:V.o[i]); g+=`<rect x="${X(j)-step*0.35}" y="${VY(V.v[i])}" width="${Math.max(step*0.7,0.6)}" height="${Hp+20+Hv-VY(V.v[i])}" fill="${sube?"var(--up)":"var(--down)"}" fill-opacity=".35"/>`; });
+  g+=`<text x="${ml}" y="${Hp+32}" font-size="11" fill="var(--mut)">Volumen</text>`;
+  // precio
+  if(FI.tipo==="velas"){
+    I.forEach((i,j)=>{ const sube=V.c[i]>=V.o[i], col=sube?"var(--up)":"var(--down)", x=X(j), w=Math.max(step*0.62,1);
+      g+=`<line x1="${x}" x2="${x}" y1="${Y(V.h[i])}" y2="${Y(V.l[i])}" stroke="${col}"/><rect x="${x-w/2}" y="${Y(Math.max(V.o[i],V.c[i]))}" width="${w}" height="${Math.max(Math.abs(Y(V.o[i])-Y(V.c[i])),0.8)}" fill="${col}"/>`; });
+  } else {
+    g+=`<polyline points="${I.map((i,j)=>`${X(j).toFixed(1)},${Y(V.c[i]).toFixed(1)}`).join(" ")}" fill="none" stroke="var(--txt)" stroke-width="1.8"/>`;
+  }
+  const colMA={ma20:"#74acdf",ma50:"var(--acc)",ma200:"#c084fc"};
+  ["ma20","ma50","ma200"].forEach(k=>{ if(!FI.ind[k]) return; const p=I.map((i,j)=>V[k][i]!=null?`${X(j).toFixed(1)},${Y(V[k][i]).toFixed(1)}`:null).filter(Boolean);
+    if(p.length>1) g+=`<polyline points="${p.join(" ")}" fill="none" stroke="${colMA[k]}" stroke-width="1.5"/>`; });
+  // último precio
+  const ult=V.c[n-1]; g+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(ult)}" y2="${Y(ult)}" stroke="var(--mut)" stroke-dasharray="3 4"/><rect x="${W-mr+2}" y="${Y(ult)-9}" width="${mr-4}" height="18" rx="4" fill="var(--acc)"/><text x="${W-mr+6}" y="${Y(ult)+4}" font-size="11.5" font-weight="700" fill="#0b1220">${nf(ult, ult<10?2:0)}</text>`;
+  // leyenda
+  const ley=[["ma20","Media 20"],["ma50","Media 50"],["ma200","Media 200"]].filter(([k])=>FI.ind[k]);
+  g+=`<g font-size="11.5">${ley.map(([k,n],q)=>`<line x1="${ml+6+q*95}" x2="${ml+24+q*95}" y1="${pt+4}" y2="${pt+4}" stroke="${colMA[k]}" stroke-width="2"/><text x="${ml+28+q*95}" y="${pt+8}" fill="var(--mut)">${n}</text>`).join("")}</g>`;
+  g+=`<line id="fi-cruz" x1="0" x2="0" y1="${pt}" y2="${Hp+20+Hv}" stroke="var(--mut)" stroke-dasharray="2 3" visibility="hidden"/><rect id="fi-cap" x="${ml}" y="0" width="${W-ml-mr}" height="${H}" fill="transparent"/>`;
+  const svg=$("#fi-graf"); svg.setAttribute("viewBox",`0 0 ${W} ${H}`); svg.innerHTML=g;
+  // RSI
+  const Hr=120, YR=v=>8+(90-Math.max(10,Math.min(90,v)))/80*(Hr-24);
+  let r=`<rect x="${ml}" y="${YR(70)}" width="${W-ml-mr}" height="${YR(30)-YR(70)}" fill="var(--soft)"/>`;
+  [30,50,70].forEach(v=>r+=`<line x1="${ml}" x2="${W-mr}" y1="${YR(v)}" y2="${YR(v)}" stroke="var(--row)" ${v===50?'stroke-dasharray="3 4"':""}/><text x="${W-mr+6}" y="${YR(v)+4}" font-size="11" fill="var(--mut)">${v}</text>`);
+  const pr=I.map((i,j)=>V.rsi[i]!=null?`${X(j).toFixed(1)},${YR(V.rsi[i]).toFixed(1)}`:null).filter(Boolean);
+  r+=`<polyline points="${pr.join(" ")}" fill="none" stroke="#74acdf" stroke-width="1.5"/><text x="${ml+6}" y="20" font-size="11.5" fill="var(--mut)">RSI 14 · ${nf(V.rsi[n-1],1)}</text>`;
+  r+=`<line class="fi-cruz2" x1="0" x2="0" y1="8" y2="${Hr-16}" stroke="var(--mut)" stroke-dasharray="2 3" visibility="hidden"/>`;
+  $("#fi-rsi").setAttribute("viewBox",`0 0 ${W} ${Hr}`); $("#fi-rsi").innerHTML=r;
+  // MACD
+  const Hm=140, M=V.macd, mv=I.flatMap(i=>[M.m[i],M.s[i],M.h[i]]).filter(x=>x!=null), ma=Math.max(...mv.map(Math.abs))||1, YM=v=>Hm/2-6+(-v/ma)*(Hm/2-16);
+  let q=`<line x1="${ml}" x2="${W-mr}" y1="${YM(0)}" y2="${YM(0)}" stroke="var(--line2)"/>`;
+  I.forEach((i,j)=>{ if(M.h[i]==null) return; q+=`<rect x="${X(j)-step*0.35}" y="${Math.min(YM(0),YM(M.h[i]))}" width="${Math.max(step*0.7,0.6)}" height="${Math.abs(YM(M.h[i])-YM(0))}" fill="${M.h[i]>=0?"var(--up)":"var(--down)"}" fill-opacity=".45"/>`; });
+  const lin=(arr,col)=>{ const p=I.map((i,j)=>arr[i]!=null?`${X(j).toFixed(1)},${YM(arr[i]).toFixed(1)}`:null).filter(Boolean); return `<polyline points="${p.join(" ")}" fill="none" stroke="${col}" stroke-width="1.5"/>`; };
+  q+=lin(M.m,"#74acdf")+lin(M.s,"var(--acc)")+`<text x="${ml+6}" y="16" font-size="11.5" fill="var(--mut)">MACD 12-26-9 · <tspan fill="#74acdf">MACD</tspan> · <tspan fill="var(--acc)">señal</tspan></text>`;
+  q+=`<line class="fi-cruz2" x1="0" x2="0" y1="8" y2="${Hm-8}" stroke="var(--mut)" stroke-dasharray="2 3" visibility="hidden"/>`;
+  $("#fi-macd").setAttribute("viewBox",`0 0 ${W} ${Hm}`); $("#fi-macd").innerHTML=q;
+  const bx=$("#fi-box"); bx.scrollLeft=bx.scrollWidth;   // en el celular, mostrar primero lo más reciente
+  // cruz y tooltip
+  const cap=$("#fi-cap"), tip=$("#fi-tip"), box=$("#fi-box");
+  const mover=e=>{ const b=svg.getBoundingClientRect(), xs=(e.clientX-b.left)/b.width*W, j=Math.max(0,Math.min(I.length-1,Math.floor((xs-ml)/step))), i=I[j];
+    const xx=X(j); [$("#fi-cruz"),...document.querySelectorAll(".fi-cruz2")].forEach(l=>{ l.setAttribute("x1",xx); l.setAttribute("x2",xx); l.setAttribute("visibility","visible"); });
+    const va=i?V.c[i]/V.c[i-1]-1:null;
+    tip.innerHTML=`<b>${fecha(V.fechas[i])}</b><span>Apertura <b>${nf(V.o[i])}</b></span><span>Máximo <b>${nf(V.h[i])}</b></span><span>Mínimo <b>${nf(V.l[i])}</b></span><span>Cierre <b>${nf(V.c[i])}</b></span><span>Variación <b>${pcT(va,2)}</b></span><span>RSI <b>${nf(V.rsi[i],1)}</b></span>`;
+    tip.style.display="block"; const bb=box.getBoundingClientRect(); let x=e.clientX-bb.left+14; if(x+tip.offsetWidth>bb.width) x=e.clientX-bb.left-tip.offsetWidth-14; tip.style.left=x+"px"; tip.style.top=Math.max(0,e.clientY-bb.top-40)+"px"; };
+  cap.onmousemove=mover; cap.ontouchmove=e=>{ mover(e.touches[0]); };
+  cap.onmouseleave=()=>{ tip.style.display="none"; [$("#fi-cruz"),...document.querySelectorAll(".fi-cruz2")].forEach(l=>l.setAttribute("visibility","hidden")); };
+}
+
+function lectura(a){
+  const V=FI.V, n=V.c.length, c=V.c[n-1], m50=V.ma50[n-1], m200=V.ma200[n-1], r=V.rsi[n-1], M=V.macd;
+  const card=(t,v,d)=>`<div class="lc"><span class="n">${t}</span><span class="v">${v}</span><span class="d">${d}</span></div>`;
+  let tend;
+  if(m200==null) tend=card("Tendencia","—","Hace falta un año de historia para la media de 200 ruedas.");
+  else { const sobre=c>m200, cruce=m50!=null?(m50>m200?"y la media de 50 está por encima de la de 200":"y la media de 50 está por debajo de la de 200"):"";
+    tend=card("Tendencia", sobre?'<span class="pos">Por encima de la media de 200</span>':'<span class="neg">Por debajo de la media de 200</span>', `El precio está ${pcT(c/m200-1)} respecto de su promedio de las últimas 200 ruedas ${cruce}.`); }
+  const zona = r==null?"—": r>=70?'<span class="neg">Sobrecompra</span>': r<=30?'<span class="pos">Sobreventa</span>':"Neutral";
+  const rs=card("RSI (14)", `${nf(r,0)} · ${zona}`, "Mide la fuerza de las subas y bajas recientes. Arriba de 70 se suele leer como sobrecompra y debajo de 30 como sobreventa.");
+  // último cruce del MACD con su señal
+  let k=n-1, arriba=M.h[n-1]>=0; while(k>0 && M.h[k-1]!=null && (M.h[k-1]>=0)===arriba) k--;
+  const mc=card("MACD", arriba?'<span class="pos">Por encima de su señal</span>':'<span class="neg">Por debajo de su señal</span>', `Desde el ${fecha(V.fechas[k])} (${n-1-k} ruedas). Compara dos promedios exponenciales del precio: 12 y 26 ruedas.`);
+  const lo=a.min52, hi=a.max52, pos=hi>lo?(c-lo)/(hi-lo):0.5;
+  const rg=`<div class="lc"><span class="n">Rango de 52 semanas</span><span class="v">${pcT(c/hi-1)} del máximo</span><div class="rng"><i style="left:${(pos*100).toFixed(1)}%"></i></div><span class="d rngd"><span>Mín. ${nf(lo, lo<10?2:0)}</span><span>Máx. ${nf(hi, hi<10?2:0)}</span></span></div>`;
+  const rr=card("Rendimiento y riesgo", `${pc(a.r_ytd)} <small>en el año</small>`, `12 meses ${pcT(a.r_a12)} · en dólar cable ${pcT(a.u_a12)} · volatilidad ${nf(a.vol*100,0)}% · beta ${nf(a.beta,2)}`);
+  $("#fi-lect").innerHTML=tend+rs+mc+rg+rr;
+}
+
+function initFicha(){
+  $("#fi-x").onclick=cerrarFicha;
+  $("#ficha").addEventListener("click",e=>{ if(e.target.id==="ficha") cerrarFicha(); });
+  addEventListener("keydown",e=>{ if(e.key==="Escape"&&FI.t) cerrarFicha(); });
+  seg("#fi-rango",v=>{ FI.rango=+v; if(FI.V) dibujarFicha(); });
+  seg("#fi-tipo",v=>{ FI.tipo=v; if(FI.V) dibujarFicha(); });
+  document.querySelectorAll("#fi-ind input").forEach(ch=>{ ch.checked=FI.ind[ch.value]; ch.onchange=()=>{ FI.ind[ch.value]=ch.checked; if(FI.V) dibujarFicha(); }; });
+  $("#tabla").addEventListener("click",e=>{ const tr=e.target.closest("tr[data-t]"); if(tr) abrirFicha(tr.dataset.t); });
+  $("#graf").addEventListener("click",e=>{ const c=e.target.closest("circle[data-t]"); if(c) abrirFicha(c.dataset.t); });
+}
+
 seg("#s-vista", v=>{ VISTA=v; try{localStorage.setItem("acc_vista",v)}catch(e){} document.body.classList.toggle("avanzada",v==="avanzada"); if(v==="simple" && !COLS.simple.some(c=>c.k===ORD.k)) ORD={k:"monto20",dir:-1}; tabla(); });
 seg("#s-mon", v=>{ MON=v; try{localStorage.setItem("acc_mon",v)}catch(e){} tabla(); });
 seg("#s-pan", v=>{ PAN=v; tabla(); });
@@ -394,7 +571,8 @@ marcar("#s-vista",VISTA); marcar("#s-mon",MON); document.body.classList.toggle("
 ["#buscar","#sector","#f-monto","#f-vol","#f-bmin","#f-bmax"].forEach(s=>$(s).addEventListener("input",tabla));
 $("#limpiar").onclick=()=>{ ["#f-monto","#f-vol","#f-bmin","#f-bmax"].forEach(s=>$(s).value=""); tabla(); };
 $("#csv").onclick=csv;
-cargar();
+initFicha();
+cargar().then(()=>{ const h=decodeURIComponent(location.hash.slice(1)).toUpperCase(); if(h && A.some(a=>a.t===h)) abrirFicha(h); });
 </script>
 
 <script src="/nav.js"></script>

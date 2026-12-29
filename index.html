@@ -120,6 +120,7 @@
   .ctrl input[type=search]{width:210px;margin-left:auto}
   #filtros input[type=number]{width:78px!important;min-width:0;font:inherit;font-size:13px;padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--txt)}
   .avz{display:none} body.avanzada .avz{display:revert} body.avanzada .simp{display:none}
+  body.cd .nocd{display:none!important} body:not(.cd) .sicd{display:none!important}
   #filtros{display:none;gap:10px 18px;flex-wrap:wrap;align-items:center;padding:10px 12px;border:1px dashed var(--line);border-radius:10px;margin-bottom:12px;font-size:12.5px;color:var(--mut)}
   body.avanzada #filtros{display:flex}
   #filtros label{display:flex;align-items:center;gap:6px}
@@ -158,7 +159,10 @@
   #fi-macd{display:none!important} body.fi-avz #fi-macd{display:block!important}
   #fi-tip{position:absolute;pointer-events:none;background:var(--tip);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:12px;white-space:nowrap;display:none;box-shadow:0 6px 24px rgba(0,0,0,.35);z-index:3}
   #fi-tip b{display:block} #fi-tip span{display:flex;justify-content:space-between;gap:14px} #fi-tip span b{display:inline}
-  #fi-lect{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:14px}
+  #fi-lect{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:14px}
+  .fi-compbox{display:none;margin-top:10px} body.fi-cd .fi-compbox{display:block}
+  .fi-compbox h4{margin:6px 0 4px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+  .fi-compbox svg{width:100%;height:auto;display:block}
   .lc{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;min-width:0}
   .lc .n{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
   .lc .v{font-size:15px;font-weight:800} .lc .v small{font-size:12px;font-weight:500;color:var(--mut)}
@@ -167,7 +171,7 @@
   .rng i{position:absolute;top:-4px;width:4px;height:14px;margin-left:-2px;border-radius:2px;background:var(--txt)}
   .rngd{display:flex;justify-content:space-between}
   .fi-nota{color:var(--mut);font-size:11.5px;margin-top:12px;line-height:1.5}
-  @media (max-width:1000px){ #fi-lect{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  @media (max-width:700px){ .fi-compbox{overflow-x:auto} .fi-compbox svg{min-width:640px} }
   @media (max-width:700px){ .ficha-fondo{padding:0} .ficha{border-radius:0;min-height:100%;padding:14px 12px} .fi-cab h3{font-size:22px} .fi-cab .px{font-size:19px;margin-left:0;text-align:left;width:100%}
     .fi-cab{position:relative} .fi-x{position:absolute;right:0;top:0} #fi-lect{grid-template-columns:1fr} #fi-box{overflow-x:auto} #fi-box svg{min-width:640px} }
   @media (max-width:1300px){ .kpis{grid-template-columns:repeat(3,minmax(0,1fr))} .glos{grid-template-columns:repeat(2,minmax(0,1fr))} }
@@ -180,7 +184,7 @@
 <body>
 <div class="acab">
   <div class="acab-tit"><h1 class="acab-h"><span class="t-k">Mercado Argy</span><span class="t-m">ACCIONES</span><span class="t-s">RENDIMIENTO Y RIESGO</span></h1><i class="acab-bandera"><b></b><b></b><b></b></i><p class="leyenda-autor">La información es de carácter informativo y no constituye una recomendación de inversión. · <span>Autor: @brandoniagustin</span></p></div>
-  <div class="acab-der"><span>Cierre del <b id="hora">—</b></span><span>Panel líder y panel general · BYMA 24 hs</span></div>
+  <div class="acab-der"><span>Cierre del <b id="hora">—</b></span><span>Panel líder, panel general y CEDEARs · BYMA 24 hs</span></div>
 </div>
 
 <main>
@@ -188,12 +192,14 @@
 
   <section class="card">
     <h2>Todas las acciones</h2>
-    <p class="bajada simp">Cuánto rindió cada acción y cuánto se mueve. Tocá el título de una columna para ordenar. El riesgo compara cuánto oscila el precio de cada una con el resto.</p>
-    <p class="bajada avz">Rendimientos por período, volatilidad anualizada, caída máxima, beta y correlación contra el MSCI Merval del último año. Tocá el título de una columna para ordenar; pasá el mouse por el título para ver la definición.</p>
+    <p class="bajada simp nocd">Cuánto rindió cada acción y cuánto se mueve. Tocá el título de una columna para ordenar. El riesgo compara cuánto oscila el precio de cada una con el resto.</p>
+    <p class="bajada simp sicd">Cuánto rindió cada CEDEAR y cuánto se mueve. El CCL implícito es el dólar cable que surge de comprarlo en pesos y venderlo en cable; al lado, cuánto más caro (+) o más barato (−) está que la mediana.</p>
+    <p class="bajada avz sicd">CEDEARs con negociación diaria: rendimientos, comparación con la acción original en dólares, volatilidad, beta contra el S&amp;P 500 y CCL implícito. Pasá el mouse por el título de cada columna para ver la definición.</p>
+    <p class="bajada avz nocd">Rendimientos por período, volatilidad anualizada, caída máxima, beta y correlación contra el MSCI Merval del último año. Tocá el título de una columna para ordenar; pasá el mouse por el título para ver la definición.</p>
     <div class="ctrl">
       <span class="et">Vista</span><div class="seg" id="s-vista"><button data-v="simple" class="on">Simple</button><button data-v="avanzada">Avanzada</button></div>
       <span class="et">Moneda</span><div class="seg" id="s-mon"><button data-v="ars" class="on">Pesos</button><button data-v="usd">Dólar cable</button></div>
-      <span class="et">Panel</span><div class="seg" id="s-pan"><button data-v="todas" class="on">Todas</button><button data-v="lider">Líder</button><button data-v="general">General</button></div>
+      <span class="et">Panel</span><div class="seg" id="s-pan"><button data-v="todas" class="on">Todas</button><button data-v="lider">Líder</button><button data-v="general">General</button><button data-v="cedear">CEDEARs</button></div>
       <select id="sector"><option value="">Todos los sectores</option></select>
       <input type="search" id="buscar" placeholder="Buscar ticker o empresa…">
     </div>
@@ -223,6 +229,8 @@
       <div><b>Caída máxima</b>La peor baja desde un máximo hasta un mínimo posterior en el último año.</div>
       <div><b>Beta</b>Cuánto se mueve la acción cuando se mueve el Merval: 1 es igual que el índice, más de 1 amplifica sus movimientos y menos de 1 los suaviza.</div>
       <div><b>Correlación</b>Qué tan parecido se mueve al Merval, de −1 a 1. Cerca de 1, acompaña al índice casi siempre.</div>
+      <div><b>CCL implícito (CEDEARs)</b>Precio del CEDEAR en pesos dividido por su precio en dólar cable. Si está arriba de la mediana, comprarlo en pesos sale relativamente más caro.</div>
+      <div><b>CEDEAR vs original</b>El rendimiento del CEDEAR en dólar cable comparado con el de la acción o ETF original en dólares. Se separan cuando cambia el CCL implícito del CEDEAR.</div>
       <div><b>Monto diario</b>Promedio de lo negociado por día en las últimas 20 ruedas. Sirve para ver qué tan fácil es comprar o vender.</div>
     </div>
   </section>
@@ -237,8 +245,9 @@
       <div id="fi-ind"><label><input type="checkbox" value="ma20"> Media 20</label><label><input type="checkbox" value="ma50"> Media 50</label><label><input type="checkbox" value="ma200"> Media 200</label><label><input type="checkbox" value="bb"> Bandas de Bollinger</label></div>
     </div>
     <div id="fi-box"><svg id="fi-graf" viewBox="0 0 1000 430"></svg><svg id="fi-rsi" viewBox="0 0 1000 120"></svg><svg id="fi-macd" viewBox="0 0 1000 140"></svg><div id="fi-tip"></div></div>
+    <div class="fi-compbox"><h4 id="fi-comp-t"></h4><svg id="fi-comp" viewBox="0 0 1000 230"></svg></div>
     <div id="fi-lect"></div>
-    <p class="fi-nota">Precios diarios ajustados de BYMA (24 hs). Medias móviles simples de 20, 50 y 200 ruedas; RSI de Wilder de 14 ruedas; MACD 12-26-9. La lectura describe lo que muestran los indicadores y no es una recomendación de compra o venta.</p>
+    <p class="fi-nota">Precios diarios ajustados de BYMA (24 hs), con unos 20 minutos de demora durante la rueda; en los CEDEARs, la acción original sale de Yahoo Finance y el dólar cable es el del AL30. Medias móviles simples de 20, 50 y 200 ruedas; RSI de Wilder de 14 ruedas; MACD 12-26-9. La lectura describe lo que muestran los indicadores y no es una recomendación de compra o venta.</p>
   </div>
 </div>
 
@@ -282,26 +291,48 @@ const COLS = {
     {k:"monto20",n:"Monto diario",t:"Promedio negociado por día en las últimas 20 ruedas, en pesos."}
   ]
 };
+COLS.cd_simple = [
+    {k:"t",n:"CEDEAR",izq:1},{k:"precio",n:"Precio"},{k:"d",n:"Hoy",r:1},{k:"m",n:"1 mes",r:1},{k:"ytd",n:"En el año",r:1},
+    {k:"vol",n:"Riesgo",t:"Cuánto oscila el precio comparado con los demás CEDEARs."},
+    {k:"ccl_impl",n:"CCL implícito",t:"Dólar cable que surge del CEDEAR: precio en pesos ÷ precio en cable. Al lado, la diferencia con la mediana de los más líquidos."},
+    {k:"spark",n:"Últimos 6 meses",no:1}];
+COLS.cd_avanzada = [
+    {k:"t",n:"CEDEAR",izq:1},{k:"precio",n:"Precio"},
+    {k:"d",n:"Hoy",r:1},{k:"m",n:"1 mes",r:1},{k:"ytd",n:"Año",r:1},{k:"a12",n:"12 meses",r:1},
+    {k:"o_a12",n:"Original 12m",t:"Rendimiento de la acción o ETF original en dólares en los últimos 12 meses (Yahoo Finance, con dividendos)."},
+    {k:"dif",n:"CEDEAR vs original",t:"Rendimiento del CEDEAR medido en dólar cable (AL30) menos el de la acción original en dólares, 12 meses. La diferencia sale de cómo se movió su CCL implícito contra el del AL30."},
+    {k:"vol",n:"Volat.",t:"Desvío de las variaciones diarias del último año, anualizado."},
+    {k:"dd",n:"Caída máx.",t:"Peor baja desde un máximo en el último año."},
+    {k:"beta",n:"Beta",t:"Sensibilidad a los movimientos del CEDEAR de SPY (S&P 500) en el último año, en pesos."},
+    {k:"rsi",n:"RSI",t:"RSI de 14 ruedas: arriba de 70 se suele leer como sobrecompra; debajo de 30, como sobreventa."},
+    {k:"vs_ma200",n:"vs media 200",t:"Distancia del precio a su promedio de las últimas 200 ruedas."},
+    {k:"ccl_impl",n:"CCL impl.",t:"Dólar cable que surge del CEDEAR: precio en pesos ÷ precio en cable."},
+    {k:"ccl_dev",n:"vs mediana",t:"Diferencia del CCL implícito con la mediana de los CEDEARs más líquidos. Positivo: comprarlo en pesos sale relativamente más caro."},
+    {k:"monto20",n:"Monto diario",t:"Promedio negociado por día en las últimas 20 ruedas, en pesos."}];
+const esCd = () => PAN==="cedear";
+const colsAct = () => esCd() ? COLS["cd_"+VISTA] : COLS[VISTA];
 // rendimiento según la moneda elegida
 const R = (a,k) => { const kk = k==="t3" ? "t" : k; return MON==="usd" ? a["u_"+kk] : a["r_"+kk]; };
 const precio = a => MON==="usd" && a.precio && a.ccl ? a.precio/a.ccl : a.precio;
 
-function nivelRiesgo(){
-  const v=A.map(a=>a.vol).filter(x=>x!=null).sort((x,y)=>x-y);
-  const q1=v[Math.floor(v.length/3)], q2=v[Math.floor(2*v.length/3)];
-  A.forEach(a=>{ a.rg = a.vol==null ? null : a.vol<q1 ? 0 : a.vol<q2 ? 1 : 2; });
+function nivelRiesgo(){   // terciles por separado: acciones argentinas y CEDEARs
+  [A.filter(a=>a.panel!=="cedear"), A.filter(a=>a.panel==="cedear")].forEach(G=>{
+    const v=G.map(a=>a.vol).filter(x=>x!=null).sort((x,y)=>x-y);
+    const q1=v[Math.floor(v.length/3)], q2=v[Math.floor(2*v.length/3)];
+    G.forEach(a=>{ a.rg = a.vol==null ? null : a.vol<q1 ? 0 : a.vol<q2 ? 1 : 2; }); });
 }
 
 function valor(a,k){
   if(k==="t") return a.t;
   if(k==="precio") return precio(a);
   if(["d","s","m","t3","ytd","a12"].includes(k)) return R(a,k);
+  if(k==="dif") return a.u_a12!=null&&a.o_a12!=null ? a.u_a12-a.o_a12 : null;
   return a[k];
 }
 
 function filtradas(){
   const q=$("#buscar").value.trim().toLowerCase(), sec=$("#sector").value;
-  let L=A.filter(a=>(PAN==="todas"||a.panel===PAN) && (!sec||a.sector===sec) && (!q||a.t.toLowerCase().includes(q)||a.nombre.toLowerCase().includes(q)));
+  let L=A.filter(a=>(PAN==="todas"?a.panel!=="cedear":a.panel===PAN) && (!sec||a.sector===sec) && (!q||a.t.toLowerCase().includes(q)||a.nombre.toLowerCase().includes(q)));
   if(VISTA==="avanzada"){
     const fm=parseFloat($("#f-monto").value), fv=parseFloat($("#f-vol").value), b0=parseFloat($("#f-bmin").value), b1=parseFloat($("#f-bmax").value);
     if(!isNaN(fm)) L=L.filter(a=>(a.monto20||0)>=fm*1e6);
@@ -333,6 +364,10 @@ function celda(a,c){
     if(VISTA==="simple") return `<td>${a.rg==null?"—":`<span class="rg ${"bma"[a.rg]}">${["Bajo","Medio","Alto"][a.rg]}</span>`}</td>`;
     return `<td>${a.vol==null?"—":nf(a.vol*100,0)+"%"}</td>`;
   }
+  if(k==="ccl_impl"){ if(a.ccl_impl==null) return "<td>—</td>"; return VISTA==="simple" ? `<td>$ ${nf(a.ccl_impl,0)} <small class="${a.ccl_dev>0?"neg":"pos"}">${a.ccl_dev==null?"":pcT(a.ccl_dev)}</small></td>` : `<td>$ ${nf(a.ccl_impl,0)}</td>`; }
+  if(k==="ccl_dev") return `<td>${a.ccl_dev==null?"—":`<span class="${a.ccl_dev>0?"neg":"pos"}">${pcT(a.ccl_dev)}</span>`}</td>`;
+  if(k==="o_a12") return `<td>${pc(a.o_a12)}</td>`;
+  if(k==="dif") return `<td>${pc(valor(a,"dif"))}</td>`;
   if(k==="rsi") return `<td>${a.rsi==null?"—":`<span class="${a.rsi>=70?"neg":a.rsi<=30?"pos":""}">${nf(a.rsi,0)}</span>`}</td>`;
   if(k==="dd"||k==="dist_max"||k==="vs_ma200") return `<td>${pc(a[k])}</td>`;
   if(k==="beta"||k==="corr") return `<td>${nf(a[k],2)}</td>`;
@@ -343,7 +378,8 @@ function celda(a,c){
 }
 
 function tabla(){
-  const cols=COLS[VISTA], L=filtradas();
+  const cols=colsAct(), L=filtradas();
+  if(!cols.some(c=>c.k===ORD.k) && ORD.k!=="monto20") ORD={k:"monto20",dir:-1};
   let h="<thead><tr>"+cols.map(c=>`<th data-k="${c.k}" ${c.t?`title="${c.t}"`:""} class="${ORD.k===c.k?"ord":""}">${c.n}${ORD.k===c.k?(ORD.dir>0?" ▲":" ▼"):""}</th>`).join("")+"</tr></thead><tbody>";
   // referencia: Merval y CCL arriba de todo, en la vista avanzada
   h+=L.map(a=>`<tr data-t="${a.t}">`+cols.map(c=>celda(a,c)).join("")+"</tr>").join("");
@@ -352,6 +388,9 @@ function tabla(){
   $("#tabla").querySelectorAll("th").forEach(th=>{ const c=cols.find(x=>x.k===th.dataset.k); if(c.no) { th.style.cursor="default"; return; }
     th.onclick=()=>{ const k=th.dataset.k; ORD = ORD.k===k ? {k,dir:-ORD.dir} : {k,dir:k==="t"?1:-1}; tabla(); }; });
   const ref=D.referencias||{}, rm=ref.merval, rc=ref.ccl;
+  if(esCd()){ const cm=ref.ccl_cedears;
+    $("#nota").innerHTML = `${L.length} CEDEARs con negociación diaria y más de $ 30 millones por día. CCL implícito mediano de los más líquidos: $ ${cm?nf(cm.valor,2):"—"}; dólar cable AL30: $ ${nf(rc&&rc.valor,2)}. La acción original sale de Yahoo Finance.` + (MON==="usd" ? " Precios y rendimientos medidos en dólar cable (AL30)." : "");
+    grafico(); return; }
   $("#nota").innerHTML = `${L.length} acciones. Referencias del mismo período: MSCI Merval ${pcT(rm&&rm.r_m)} en el mes y ${pcT(rm&&rm.r_ytd)} en el año; dólar cable ${pcT(rc&&rc.r_m)} en el mes y ${pcT(rc&&rc.r_ytd)} en el año.`
     + (MON==="usd" ? " Precios y rendimientos medidos en dólar cable." : "");
   grafico();
@@ -359,8 +398,8 @@ function tabla(){
 
 function kpis(){
   const ref=D.referencias||{}, rm=ref.merval||{}, rc=ref.ccl||{};
-  const sub=A.filter(a=>a.r_d!=null), up=sub.filter(a=>a.r_d>0).length, dn=sub.filter(a=>a.r_d<0).length;
-  const liq=A.filter(a=>a.r_m!=null && (a.panel==="lider"||(a.monto20||0)>=5e7));
+  const sub=A.filter(a=>a.r_d!=null&&a.panel!=="cedear"), up=sub.filter(a=>a.r_d>0).length, dn=sub.filter(a=>a.r_d<0).length;
+  const liq=A.filter(a=>a.r_m!=null && a.panel!=="cedear" && (a.panel==="lider"||(a.monto20||0)>=5e7));
   const best=[...liq].sort((x,y)=>y.r_m-x.r_m)[0], worst=[...liq].sort((x,y)=>x.r_m-y.r_m)[0];
   const k=(n,s,v,d)=>`<div class="kpi"><span class="n">${n}</span><span class="s">${s}</span><span class="v">${v}</span><span class="d">${d}</span></div>`;
   $("#kpis").innerHTML =
@@ -387,18 +426,18 @@ function grafico(){
   const sx=paso(x1-x0); for(let v=0; v<=x1+1e-9; v+=sx){ const xx=X(v); g+=`<line x1="${xx}" x2="${xx}" y1="${mt}" y2="${H-mb}" stroke="var(--row)"/><text x="${xx}" y="${H-mb+18}" text-anchor="middle" font-size="12" fill="var(--mut)">${nf(v*100,0)}%</text>`; }
   g+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--line2)" stroke-width="1.5"/>`;
   g+=`<text x="${(ml+W-mr)/2}" y="${H-8}" text-anchor="middle" font-size="12.5" fill="var(--mut)">Volatilidad anual →</text>`;
-  const ref=D.referencias&&D.referencias.merval; const rv = MON==="ars" && ref ? ref["r_"+PER] : null;
+  const ref=D.referencias&&D.referencias.merval; const rv = MON==="ars" && ref && !esCd() ? ref["r_"+PER] : null;
   if(rv!=null){ g+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(rv)}" y2="${Y(rv)}" stroke="var(--acc)" stroke-dasharray="5 5"/><text x="${W-mr-4}" y="${Y(rv)-6}" text-anchor="end" font-size="12" fill="var(--acc)">MSCI Merval ${pcT(rv)}</text>`; }
   const orden=[...L].sort((a,b)=>(b.monto20||0)-(a.monto20||0));
   orden.forEach(a=>{ const r=4+Math.sqrt((a.monto20||0)/mmax)*16, v=R(a,PER);
-    g+=`<circle cx="${X(a.vol).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="${r.toFixed(1)}" fill="${a.panel==="lider"?"var(--acc)":"#74acdf"}" fill-opacity=".55" stroke="${a.panel==="lider"?"var(--acc)":"#74acdf"}" data-t="${a.t}"/>`; });
+    g+=`<circle cx="${X(a.vol).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="${r.toFixed(1)}" fill="${a.panel==="lider"?"var(--acc)":a.etf?"#c084fc":"#74acdf"}" fill-opacity=".55" stroke="${a.panel==="lider"?"var(--acc)":a.etf?"#c084fc":"#74acdf"}" data-t="${a.t}"/>`; });
   // etiquetas de las más negociadas, salteando las que se pisarían con otra ya puesta
   const puestas=[];
   orden.slice(0,20).forEach(a=>{ const v=R(a,PER), x=X(a.vol), y=Y(v)-8-Math.sqrt((a.monto20||0)/mmax)*16, w=a.t.length*7.5;
     if(puestas.some(p=>Math.abs(p.x-x)<(p.w+w)/2+4 && Math.abs(p.y-y)<15)) return;
     puestas.push({x,y,w});
     g+=`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--txt2)" pointer-events="none">${a.t}</text>`; });
-  g+=`<g font-size="12" fill="var(--mut)"><circle cx="${ml+14}" cy="${mt+10}" r="6" fill="var(--acc)" fill-opacity=".55"/><text x="${ml+26}" y="${mt+14}">Panel líder</text><circle cx="${ml+124}" cy="${mt+10}" r="6" fill="#74acdf" fill-opacity=".55"/><text x="${ml+136}" y="${mt+14}">Panel general</text></g>`;
+  g+=`<g font-size="12" fill="var(--mut)">${esCd()?"":`<circle cx="${ml+14}" cy="${mt+10}" r="6" fill="var(--acc)" fill-opacity=".55"/><text x="${ml+26}" y="${mt+14}">Panel líder</text>`}<circle cx="${ml+124}" cy="${mt+10}" r="6" fill="#74acdf" fill-opacity=".55"/><text x="${ml+136}" y="${mt+14}">${esCd()?"Acciones":"Panel general"}</text>${esCd()?`<circle cx="${ml+234}" cy="${mt+10}" r="6" fill="#c084fc" fill-opacity=".55"/><text x="${ml+246}" y="${mt+14}">ETFs</text>`:""}</g>`;
   svg.innerHTML=g;
   const per={m:"1 mes",ytd:"en el año",a12:"12 meses"}[PER];
   $("#b-graf").textContent=`Cada punto es una acción: a la derecha, las que más oscilan; arriba, las que más rindieron (${per}, ${MON==="usd"?"en dólar cable":"en pesos"}). El tamaño del punto es el monto que se negocia por día.`;
@@ -411,15 +450,21 @@ function grafico(){
 }
 
 function csv(){
-  const L=filtradas(), cab=["Ticker","Empresa","Sector","Panel","Precio","Hoy","1 semana","1 mes","3 meses","En el año","12 meses","Volatilidad","Caída máxima","Beta","Correlación","Dist. máx. 52s","RSI","vs media 200","Monto diario"];
+  const L=filtradas(), cab=["Ticker","Empresa","Sector","Panel","Precio","Hoy","1 semana","1 mes","3 meses","En el año","12 meses","Volatilidad","Caída máxima","Beta","Correlación","Dist. máx. 52s","RSI","vs media 200","Monto diario","Original 12m US$","CCL implícito","CCL impl. vs mediana"];
   const n=v=>v==null?"":String(Math.round(v*1e6)/1e6).replace(".",",");
-  const filas=L.map(a=>[a.t,a.nombre,a.sector,a.panel,n(precio(a)),n(R(a,"d")),n(R(a,"s")),n(R(a,"m")),n(R(a,"t3")),n(R(a,"ytd")),n(R(a,"a12")),n(a.vol),n(a.dd),n(a.beta),n(a.corr),n(a.dist_max),n(a.rsi),n(a.vs_ma200),n(a.monto20)]);
+  const filas=L.map(a=>[a.t,a.nombre,a.sector,a.panel,n(precio(a)),n(R(a,"d")),n(R(a,"s")),n(R(a,"m")),n(R(a,"t3")),n(R(a,"ytd")),n(R(a,"a12")),n(a.vol),n(a.dd),n(a.beta),n(a.corr),n(a.dist_max),n(a.rsi),n(a.vs_ma200),n(a.monto20),n(a.o_a12),n(a.ccl_impl),n(a.ccl_dev)]);
   const txt="\ufeff"+[cab,...filas].map(f=>f.map(x=>/[;"\n]/.test(x)?`"${x.replace(/"/g,'""')}"`:x).join(";")).join("\n");
   const el=document.createElement("a"); el.href=URL.createObjectURL(new Blob([txt],{type:"text/csv"})); el.download=`acciones_${D.ultima_rueda}${MON==="usd"?"_ccl":""}.csv`; el.click();
 }
 
 function seg(id, set){ document.querySelectorAll(id+" button").forEach(b=>b.onclick=()=>{ document.querySelectorAll(id+" button").forEach(x=>x.classList.toggle("on",x===b)); set(b.dataset.v); }); }
 function marcar(id,v){ document.querySelectorAll(id+" button").forEach(x=>x.classList.toggle("on",x.dataset.v===v)); }
+
+function sectores(){
+  const G=A.filter(a=>esCd()?a.panel==="cedear":a.panel!=="cedear"), ult=["Otros","Exterior"];
+  const secs=[...new Set(G.map(a=>a.sector))].sort((a,b)=>ult.includes(a)?1:ult.includes(b)?-1:a.localeCompare(b));
+  $("#sector").innerHTML='<option value="">Todos los sectores</option>'+secs.map(s=>`<option>${s}</option>`).join("");
+}
 
 async function cargar(){
   try{
@@ -429,9 +474,7 @@ async function cargar(){
   A = D.acciones.map(a=>({...a, ccl}));
   nivelRiesgo();
   $("#hora").textContent = fecha(D.ultima_rueda);
-  const secs=[...new Set(A.map(a=>a.sector))].sort((a,b)=>a==="Otros"?1:b==="Otros"?-1:a.localeCompare(b));
-  $("#sector").innerHTML='<option value="">Todos los sectores</option>'+secs.map(s=>`<option>${s}</option>`).join("");
-  kpis(); tabla();
+  sectores(); kpis(); tabla();
 }
 
 // ---------- ficha técnica de cada acción ----------
@@ -451,17 +494,31 @@ function calcFicha(V){
   const c=V.c; V.ma20=sma(c,20); V.ma50=sma(c,50); V.ma200=sma(c,200); V.rsi=rsiS(c); V.macd=macdS(c); V.bb=bollS(c);
 }
 
+// velas diarias de los últimos 2 años, directo de BYMA (solo los días con operaciones)
+async function velasBYMA(t){
+  const to=Math.floor(Date.now()/1000), u=`https://open.bymadata.com.ar/vanoms-be-core/rest/api/bymadata/free/chart/historical-series/history?symbol=${encodeURIComponent(t+" 24HS")}&resolution=D&from=${to-760*86400}&to=${to}`;
+  let j=null; for(let k=0;k<3&&!(j&&j.s==="ok");k++){ j=await fetch(u).then(r=>r.json()).catch(()=>null); if(!(j&&j.s==="ok")) await new Promise(r=>setTimeout(r,800)); }
+  if(!(j&&j.s==="ok"&&j.t&&j.t.length)) throw new Error("sin datos");
+  const V={t,fechas:[],o:[],h:[],l:[],c:[],v:[]};
+  j.t.forEach((ts,i)=>{ if((j.v[i]>0||i===j.t.length-1) && j.c[i]>0){ V.fechas.push(new Date((ts-10800)*1000).toISOString().slice(0,10)); V.o.push(j.o[i]||j.c[i]); V.h.push(j.h[i]||j.c[i]); V.l.push(j.l[i]||j.c[i]); V.c.push(j.c[i]); V.v.push(j.v[i]||0); } });
+  return V;
+}
+let CCLH=null; const cclHist=async()=>CCLH||(CCLH=await fetch("data/ccl.json?"+(D.actualizado||"")).then(r=>r.json()).catch(()=>null));
+
 async function abrirFicha(t){
   const a=A.find(x=>x.t===t); if(!a) return;
   FI.t=t; if(FI.tipo==null) FI.tipo = VISTA==="avanzada" ? "velas" : "linea";
   $("#ficha").hidden=false; document.body.classList.add("con-ficha");
   if(location.hash!=="#"+t) history.replaceState(null,"","#"+t);
-  $("#fi-tk").textContent=t; $("#fi-nom").textContent=`${a.nombre} · ${a.sector} · ${a.panel==="lider"?"Panel líder":"Panel general"}`;
+  $("#fi-tk").textContent=t; $("#fi-nom").textContent=`${a.nombre} · ${a.sector} · ${a.panel==="lider"?"Panel líder":a.panel==="cedear"?"CEDEAR":"Panel general"}`;
+  document.body.classList.toggle("fi-cd", a.panel==="cedear"); $("#fi-comp").innerHTML="";
   $("#fi-px").innerHTML=`$ ${nf(a.precio, a.precio<10?3:2)} <small>${pc(a.r_d)} en la rueda</small>`;
   $("#fi-graf").innerHTML=`<text x="500" y="200" text-anchor="middle" fill="var(--mut)" font-size="14">Cargando…</text>`; $("#fi-rsi").innerHTML=""; $("#fi-macd").innerHTML=""; $("#fi-lect").innerHTML="";
   document.body.classList.toggle("fi-avz", VISTA==="avanzada");
   marcar("#fi-tipo",FI.tipo); marcar("#fi-rango",String(FI.rango));
-  try{ FI.V = await fetch(`data/velas/${t}.json?`+(D.actualizado||"")).then(r=>r.json()); }
+  try{ FI.V = await velasBYMA(t);
+    if(a.panel==="cedear"){ const [o,cc]=await Promise.all([fetch(`data/orig/${t}.json?`+(D.actualizado||"")).then(r=>r.ok?r.json():null).catch(()=>null), cclHist()]);
+      FI.V.und=o; if(cc){ const M=new Map(cc.fechas.map((f,i)=>[f,cc.ccl[i]])); let u=null; FI.V.ccl=FI.V.fechas.map(f=>{ if(M.has(f)) u=M.get(f); return u; }); } } }
   catch(e){ $("#fi-graf").innerHTML=`<text x="500" y="200" text-anchor="middle" fill="var(--mut)" font-size="14">No se pudo cargar la historia de ${t}.</text>`; return; }
   if(FI.t!==t) return;
   calcFicha(FI.V); dibujarFicha(); lectura(a);
@@ -522,7 +579,8 @@ function dibujarFicha(){
   q+=lin(M.m,"#74acdf")+lin(M.s,"var(--acc)")+`<text x="${ml+6}" y="16" font-size="11.5" fill="var(--mut)">MACD 12-26-9 · <tspan fill="#74acdf">MACD</tspan> · <tspan fill="var(--acc)">señal</tspan></text>`;
   q+=`<line class="fi-cruz2" x1="0" x2="0" y1="8" y2="${Hm-8}" stroke="var(--mut)" stroke-dasharray="2 3" visibility="hidden"/>`;
   $("#fi-macd").setAttribute("viewBox",`0 0 ${W} ${Hm}`); $("#fi-macd").innerHTML=q;
-  const bx=$("#fi-box"); bx.scrollLeft=bx.scrollWidth;   // en el celular, mostrar primero lo más reciente
+  const bx=$("#fi-box"); bx.scrollLeft=bx.scrollWidth;
+  comparar();   // en el celular, mostrar primero lo más reciente
   // cruz y tooltip
   const cap=$("#fi-cap"), tip=$("#fi-tip"), box=$("#fi-box");
   const mover=e=>{ const b=svg.getBoundingClientRect(), xs=(e.clientX-b.left)/b.width*W, j=Math.max(0,Math.min(I.length-1,Math.floor((xs-ml)/step))), i=I[j];
@@ -532,6 +590,30 @@ function dibujarFicha(){
     tip.style.display="block"; const bb=box.getBoundingClientRect(); let x=e.clientX-bb.left+14; if(x+tip.offsetWidth>bb.width) x=e.clientX-bb.left-tip.offsetWidth-14; tip.style.left=x+"px"; tip.style.top=Math.max(0,e.clientY-bb.top-40)+"px"; };
   cap.onmousemove=mover; cap.ontouchmove=e=>{ mover(e.touches[0]); };
   cap.onmouseleave=()=>{ tip.style.display="none"; [$("#fi-cruz"),...document.querySelectorAll(".fi-cruz2")].forEach(l=>l.setAttribute("visibility","hidden")); };
+}
+
+// CEDEAR en dólar cable contra la acción original en dólares, base 100 al inicio del rango
+function comparar(){
+  const V=FI.V, svg=$("#fi-comp"); if(!V.und||!V.und.c||!V.und.c.length||!V.ccl){ svg.innerHTML=""; $("#fi-comp-t").textContent=""; return; }
+  const n=V.c.length, i0=Math.max(0,n-FI.rango), ini=V.fechas[i0];
+  const U=new Map(V.und.fechas.map((f,i)=>[f,V.und.c[i]]));
+  const ufe=V.und.fechas; let k=0; const pts=[];
+  for(let i=i0;i<n;i++){ const f=V.fechas[i]; while(k<ufe.length-1 && ufe[k+1]<=f) k++;    // último cierre del original hasta ese día
+    if(ufe[k]>f || !V.ccl[i]) continue; pts.push([f, V.c[i]/V.ccl[i], V.und.c[k]]); }
+  if(pts.length<10){ svg.innerHTML=""; $("#fi-comp-t").textContent=""; return; }
+  const a0=pts[0][1], b0=pts[0][2], P=pts.map(([f,a,b])=>[f,a/a0*100,b/b0*100]);
+  const W=1000,H=230,ml=8,mr=70,pt=26,pb=22, vals=P.flatMap(p=>[p[1],p[2]]); let y0=Math.min(...vals), y1=Math.max(...vals); const pad=(y1-y0)*0.08||2; y0-=pad; y1+=pad;
+  const X=j=>ml+j/(P.length-1)*(W-ml-mr), Y=v=>pt+(y1-v)/(y1-y0)*(H-pt-pb);
+  const r=y1-y0, e=Math.pow(10,Math.floor(Math.log10(r/4))), paso=[1,2,2.5,5,10].map(m=>m*e).find(x=>r/x<=5)||e*10;
+  let g=""; for(let v=Math.ceil(y0/paso)*paso; v<=y1; v+=paso) g+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--row)"/><text x="${W-mr+6}" y="${Y(v)+4}" font-size="11.5" fill="var(--mut)">${nf(v,0)}</text>`;
+  g+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(100)}" y2="${Y(100)}" stroke="var(--line2)" stroke-dasharray="3 4"/>`;
+  const lin=(q,col)=>`<polyline points="${P.map((p,j)=>`${X(j).toFixed(1)},${Y(p[q]).toFixed(1)}`).join(" ")}" fill="none" stroke="${col}" stroke-width="1.8"/>`;
+  g+=lin(2,"var(--mut)")+lin(1,"var(--acc)");
+  const fa=P[P.length-1][1]/100-1, fb=P[P.length-1][2]/100-1;
+  g+=`<g font-size="12"><line x1="${ml+6}" x2="${ml+24}" y1="12" y2="12" stroke="var(--acc)" stroke-width="2"/><text x="${ml+28}" y="16" fill="var(--txt2)">CEDEAR en dólar cable ${pcT(fa)}</text><line x1="${ml+250}" x2="${ml+268}" y1="12" y2="12" stroke="var(--mut)" stroke-width="2"/><text x="${ml+272}" y="16" fill="var(--txt2)">${FI.t} original en dólares ${pcT(fb)}</text></g>`;
+  g+=`<text x="${ml}" y="${H-4}" font-size="11" fill="var(--mut)">${fecha(P[0][0])}</text><text x="${W-mr}" y="${H-4}" font-size="11" fill="var(--mut)" text-anchor="end">${fecha(P[P.length-1][0])}</text>`;
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`); svg.innerHTML=g;
+  $("#fi-comp-t").textContent=`Comparación con la acción original (base 100 al ${fecha(P[0][0])})`;
 }
 
 function lectura(a){
@@ -548,8 +630,14 @@ function lectura(a){
   const mc=card("MACD", arriba?'<span class="pos">Por encima de su señal</span>':'<span class="neg">Por debajo de su señal</span>', `Desde el ${fecha(V.fechas[k])} (${n-1-k} ruedas). Compara dos promedios exponenciales del precio: 12 y 26 ruedas.`);
   const lo=a.min52, hi=a.max52, pos=hi>lo?(c-lo)/(hi-lo):0.5;
   const rg=`<div class="lc"><span class="n">Rango de 52 semanas</span><span class="v">${pcT(c/hi-1)} del máximo</span><div class="rng"><i style="left:${(pos*100).toFixed(1)}%"></i></div><span class="d rngd"><span>Mín. ${nf(lo, lo<10?2:0)}</span><span>Máx. ${nf(hi, hi<10?2:0)}</span></span></div>`;
-  const rr=card("Rendimiento y riesgo", `${pc(a.r_ytd)} <small>en el año</small>`, `12 meses ${pcT(a.r_a12)} · en dólar cable ${pcT(a.u_a12)} · volatilidad ${nf(a.vol*100,0)}% · beta ${nf(a.beta,2)}`);
-  $("#fi-lect").innerHTML=tend+rs+mc+rg+rr;
+  const cd=a.panel==="cedear";
+  const rr=card("Rendimiento y riesgo", `${pc(a.r_ytd)} <small>en el año</small>`, `12 meses ${pcT(a.r_a12)} · en dólar cable ${pcT(a.u_a12)} · volatilidad ${nf(a.vol*100,0)}% · beta ${nf(a.beta,2)} ${cd?"contra el S&P 500 (SPY)":"contra el Merval"}`);
+  let extra="";
+  if(cd){ const cm=D.referencias.ccl_cedears, rc=D.referencias.ccl;
+    extra=card("CCL implícito", a.ccl_impl?`$ ${nf(a.ccl_impl,2)} ${a.ccl_dev!=null?`<small class="${a.ccl_dev>0?"neg":"pos"}">${pcT(a.ccl_dev)} vs mediana</small>`:""}`:"—",
+      `Precio en pesos ÷ precio en cable. Mediana de los CEDEARs más líquidos: $ ${cm?nf(cm.valor,2):"—"}; AL30: $ ${nf(rc&&rc.valor,2)}.`)
+     + card("Contra la original", a.o_a12!=null?`${pc(a.u_a12)} <small>vs ${pcT(a.o_a12)}</small>`:"—", a.o_a12!=null?"Rendimiento de 12 meses del CEDEAR en dólar cable contra el de la acción original en dólares (con dividendos).":"No hay datos de la acción original."); }
+  $("#fi-lect").innerHTML=tend+rs+mc+rg+rr+extra;
 }
 
 function initFicha(){
@@ -565,7 +653,7 @@ function initFicha(){
 
 seg("#s-vista", v=>{ VISTA=v; try{localStorage.setItem("acc_vista",v)}catch(e){} document.body.classList.toggle("avanzada",v==="avanzada"); if(v==="simple" && !COLS.simple.some(c=>c.k===ORD.k)) ORD={k:"monto20",dir:-1}; tabla(); });
 seg("#s-mon", v=>{ MON=v; try{localStorage.setItem("acc_mon",v)}catch(e){} tabla(); });
-seg("#s-pan", v=>{ PAN=v; tabla(); });
+seg("#s-pan", v=>{ const antes=esCd(); PAN=v; if(antes!==esCd()) sectores(); document.body.classList.toggle("cd",esCd()); tabla(); });
 seg("#s-per", v=>{ PER=v; grafico(); });
 marcar("#s-vista",VISTA); marcar("#s-mon",MON); document.body.classList.toggle("avanzada",VISTA==="avanzada");
 ["#buscar","#sector","#f-monto","#f-vol","#f-bmin","#f-bmax"].forEach(s=>$(s).addEventListener("input",tabla));

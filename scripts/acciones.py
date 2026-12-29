@@ -10,7 +10,7 @@ Salida:
   data/acciones.json  -> una fila por acción con todas las métricas (lo que lee la tabla)
   data/series.json    -> cierres diarios alineados de los últimos ~2 años (para gráficos y la ficha)
 """
-import csv, io, json, math, os, sys, time
+import csv, io, json, math, os, shutil, sys, time
 from datetime import datetime, timedelta, timezone
 import requests
 
@@ -54,6 +54,15 @@ INFO = {
     "ESME": ("Esmeralda", "Otros"), "MOLI5": ("Molinos Río de la Plata", "Consumo"), "REIT": ("Reit Arg", "Inmobiliarias"),
     "ATGS": ("Antigua Grupo", "Otros"), "HSIM": ("Hidroeléctrica Simón", "Energía"), "COUR": ("Colorín", "Materiales"),
 }
+
+
+# CEDEARs: nombres y sectores (los que no figuran usan el ticker y el sector "Exterior")
+ETF = {"SPY": "S&P 500", "IVV": "S&P 500", "RSP": "S&P 500 equiponderado", "QQQ": "Nasdaq 100", "DIA": "Dow Jones", "IWM": "Russell 2000", "IJH": "S&P 400 Mid Cap", "IVW": "S&P 500 Growth", "IVE": "S&P 500 Value", "VIG": "Dividendos crecientes", "ACWI": "Acciones globales", "EFA": "Países desarrollados", "VEA": "Países desarrollados", "IEUR": "Europa", "EEM": "Emergentes", "IEMG": "Emergentes", "EWZ": "Brasil", "ILF": "Latinoamérica", "FXI": "China grandes empresas", "CQQQ": "China tecnología", "EWJ": "Japón", "EWY": "Corea del Sur", "INDA": "India", "XLK": "Sector tecnología", "XLF": "Sector financiero", "XLE": "Sector energía", "XLV": "Sector salud", "XLY": "Consumo discrecional", "XLP": "Consumo básico", "XLI": "Sector industrial", "XLU": "Servicios públicos", "XLB": "Materiales", "XLC": "Comunicaciones", "XLRE": "Real estate", "SMH": "Semiconductores", "IBB": "Biotecnología", "CIBR": "Ciberseguridad", "ITA": "Aeroespacial y defensa", "ARKK": "ARK Innovation", "ICLN": "Energía limpia", "URA": "Uranio", "COPX": "Mineras de cobre", "XME": "Metales y minería", "REMX": "Tierras raras", "GDX": "Mineras de oro", "GLD": "Oro", "SLV": "Plata", "USO": "Petróleo", "DBA": "Agro", "GSG": "Commodities", "IBIT": "Bitcoin", "ETHA": "Ethereum", "VXX": "Volatilidad (VIX)", "SH": "S&P 500 inverso", "PSQ": "Nasdaq 100 inverso", "SPXL": "S&P 500 apalancado x3", "TQQQ": "Nasdaq 100 apalancado x3"}
+NOM = {"AAPL": "Apple", "MSFT": "Microsoft", "NVDA": "Nvidia", "GOOGL": "Alphabet", "AMZN": "Amazon", "META": "Meta", "TSLA": "Tesla", "AVGO": "Broadcom", "AMD": "AMD", "INTC": "Intel", "MU": "Micron", "ORCL": "Oracle", "IBM": "IBM", "CSCO": "Cisco", "QCOM": "Qualcomm", "TSM": "TSMC", "ASML": "ASML", "ADBE": "Adobe", "CRM": "Salesforce", "NFLX": "Netflix", "PLTR": "Palantir", "PANW": "Palo Alto", "UBER": "Uber", "SHOP": "Shopify", "SPOT": "Spotify", "PYPL": "PayPal", "SQ": "Block", "XYZ": "Block", "COIN": "Coinbase", "MSTR": "Strategy", "RBLX": "Roblox", "SNOW": "Snowflake", "MELI": "MercadoLibre", "GLOB": "Globant", "NU": "Nu Holdings", "DESP": "Despegar", "STNE": "StoneCo", "PAGS": "PagSeguro", "JMIA": "Jumia", "BABA": "Alibaba", "JD": "JD.com", "BIDU": "Baidu", "PDD": "PDD", "SE": "Sea", "VIST": "Vista Energy", "PBR": "Petrobras", "VALE": "Vale", "ITUB": "Itaú", "BBD": "Bradesco", "ERJ": "Embraer", "XOM": "Exxon Mobil", "CVX": "Chevron", "SLB": "Schlumberger", "OXY": "Occidental", "SHEL": "Shell", "BP": "BP", "JPM": "JPMorgan", "BAC": "Bank of America", "C": "Citigroup", "WFC": "Wells Fargo", "GS": "Goldman Sachs", "MS": "Morgan Stanley", "V": "Visa", "MA": "Mastercard", "AXP": "American Express", "BRKB": "Berkshire Hathaway", "KO": "Coca-Cola", "PEP": "PepsiCo", "MCD": "McDonald's", "SBUX": "Starbucks", "WMT": "Walmart", "COST": "Costco", "PG": "Procter & Gamble", "NKE": "Nike", "DIS": "Disney", "HD": "Home Depot", "JNJ": "Johnson & Johnson", "PFE": "Pfizer", "MRK": "Merck", "ABBV": "AbbVie", "LLY": "Eli Lilly", "MRNA": "Moderna", "UNH": "UnitedHealth", "BA": "Boeing", "CAT": "Caterpillar", "GE": "GE Aerospace", "F": "Ford", "GM": "General Motors", "T": "AT&T", "VZ": "Verizon", "GOLD": "Barrick", "NEM": "Newmont", "HMY": "Harmony Gold", "AU": "AngloGold", "RIO": "Rio Tinto", "BHP": "BHP", "ANF": "Abercrombie & Fitch", "SNDK": "SanDisk", "NBIS": "Nebius", "CRWV": "CoreWeave", "IREN": "IREN", "HUT": "Hut 8", "RGTI": "Rigetti", "VST": "Vistra", "SATL": "Satellogic", "BB": "BlackBerry", "ARM": "Arm", "SMCI": "Super Micro", "DELL": "Dell", "HPQ": "HP", "TXN": "Texas Instruments", "AMAT": "Applied Materials", "LRCX": "Lam Research", "NOW": "ServiceNow", "INTU": "Intuit", "ABNB": "Airbnb", "SAP": "SAP", "SONY": "Sony", "TM": "Toyota", "NVO": "Novo Nordisk", "AZN": "AstraZeneca", "LMT": "Lockheed Martin", "RTX": "RTX", "DE": "Deere", "MMM": "3M", "ZM": "Zoom", "HOOD": "Robinhood", "SOFI": "SoFi", "B": "Barrick", "ARCO": "Arcos Dorados", "OKLO": "Oklo", "ONDS": "Ondas", "NTRA": "Natera", "KEP": "Korea Electric", "TWLO": "Twilio"}
+SECTOR_CD = {"AAPL": "Tecnología", "MSFT": "Tecnología", "NVDA": "Tecnología", "GOOGL": "Tecnología", "AMZN": "Tecnología", "META": "Tecnología", "AVGO": "Tecnología", "AMD": "Tecnología", "INTC": "Tecnología", "MU": "Tecnología", "ORCL": "Tecnología", "IBM": "Tecnología", "CSCO": "Tecnología", "QCOM": "Tecnología", "TSM": "Tecnología", "ASML": "Tecnología", "ADBE": "Tecnología", "CRM": "Tecnología", "PLTR": "Tecnología", "PANW": "Tecnología", "SHOP": "Tecnología", "SNOW": "Tecnología", "SNDK": "Tecnología", "NBIS": "Tecnología", "CRWV": "Tecnología", "ARM": "Tecnología", "SMCI": "Tecnología", "DELL": "Tecnología", "HPQ": "Tecnología", "TXN": "Tecnología", "AMAT": "Tecnología", "LRCX": "Tecnología", "NOW": "Tecnología", "INTU": "Tecnología", "SAP": "Tecnología", "SONY": "Tecnología", "ZM": "Tecnología", "BB": "Tecnología", "RGTI": "Tecnología", "GLOB": "Tecnología", "IREN": "Tecnología", "HUT": "Tecnología", "WDC": "Tecnología", "XROX": "Tecnología", "MCD": "Consumo", "SBUX": "Consumo", "WMT": "Consumo", "COST": "Consumo", "PG": "Consumo", "NKE": "Consumo", "DIS": "Consumo", "DISN": "Consumo", "KO": "Consumo", "PEP": "Consumo", "HD": "Consumo", "ANF": "Consumo", "ABNB": "Consumo", "TSLA": "Consumo", "TM": "Consumo", "F": "Consumo", "GM": "Consumo", "ARCO": "Consumo", "NFLX": "Consumo", "SPOT": "Consumo", "RBLX": "Consumo", "UBER": "Consumo", "MELI": "Consumo", "BABA": "Consumo", "JD": "Consumo", "PDD": "Consumo", "SE": "Consumo", "JMIA": "Consumo", "DESP": "Consumo", "JPM": "Servicios financieros", "BAC": "Servicios financieros", "C": "Servicios financieros", "WFC": "Servicios financieros", "GS": "Servicios financieros", "MS": "Servicios financieros", "V": "Servicios financieros", "MA": "Servicios financieros", "AXP": "Servicios financieros", "BRKB": "Servicios financieros", "PYPL": "Servicios financieros", "SQ": "Servicios financieros", "XYZ": "Servicios financieros", "COIN": "Servicios financieros", "HOOD": "Servicios financieros", "SOFI": "Servicios financieros", "NU": "Servicios financieros", "ITUB": "Servicios financieros", "BBD": "Servicios financieros", "STNE": "Servicios financieros", "PAGS": "Servicios financieros", "MSTR": "Servicios financieros", "JNJ": "Salud", "PFE": "Salud", "MRK": "Salud", "ABBV": "Salud", "LLY": "Salud", "MRNA": "Salud", "UNH": "Salud", "NVO": "Salud", "AZN": "Salud", "XOM": "Energía", "CVX": "Energía", "SLB": "Energía", "OXY": "Energía", "SHEL": "Energía", "BP": "Energía", "PBR": "Energía", "VIST": "Energía", "VST": "Energía", "OKLO": "Energía", "GPRK": "Energía", "VALE": "Materiales y minería", "GOLD": "Materiales y minería", "B": "Materiales y minería", "NEM": "Materiales y minería", "HMY": "Materiales y minería", "AU": "Materiales y minería", "RIO": "Materiales y minería", "BHP": "Materiales y minería", "MP": "Materiales y minería", "BA": "Industria", "CAT": "Industria", "GE": "Industria", "MMM": "Industria", "LMT": "Industria", "RTX": "Industria", "DE": "Industria", "ERJ": "Industria", "SATL": "Industria", "ASTS": "Industria", "T": "Telecomunicaciones", "VZ": "Telecomunicaciones", "BIDU": "Telecomunicaciones"}
+# ticker en BYMA -> ticker de la acción original en Yahoo Finance, cuando no coinciden
+YAHOO = {"BRKB": "BRK-B", "DISN": "DIS", "GOLD": "B", "SQ": "XYZ"}
+YAHOO_URL = "https://query1.finance.yahoo.com/v8/finance/chart/{}?interval=1d&range=2y"
 
 
 def ahora():
@@ -107,6 +116,37 @@ def paneles():
             out[x["symbol"]] = {"panel": panel, "monto_hoy": x.get("volumeAmount") or 0,
                                 "previo": x.get("previousClosingPrice"), "ultimo": x.get("trade") or x.get("closingPrice")}
     return out
+
+
+def cedears_panel():
+    """Panel de CEDEARs de BYMA: especie en pesos con su precio en cable (C) del día."""
+    cuerpo = {"excludeZeroPxAndQty": False, "T2": False, "T1": True, "T0": False}
+    d = json_de("POST", BYMA + "cedears", json=cuerpo) or {}
+    filas = d.get("data") if isinstance(d, dict) else d
+    filas = filas or []
+    ext = {x["symbol"]: x for x in filas if x.get("denominationCcy") == "EXT"}
+    out = {}
+    for x in filas:
+        if x.get("denominationCcy") != "ARS" or "." in x["symbol"]:
+            continue
+        s = x["symbol"]
+        c = ext.get(s + ".C") or ext.get(s + "C")
+        px = lambda q: (q.get("trade") or q.get("closingPrice") or q.get("previousClosingPrice")) if q else None
+        out[s] = {"monto_hoy": x.get("volumeAmount") or 0, "ars": px(x), "op": (x.get("volume") or 0) > 0,
+                  "cable": px(c), "op_c": bool(c and (c.get("volume") or 0) > 0), "monto_c": (c or {}).get("volumeAmount") or 0}
+    return out
+
+
+def yahoo(ticker):
+    """Cierres diarios ajustados (dividendos incluidos) de la acción original, en dólares."""
+    j = json_de("GET", YAHOO_URL.format(YAHOO.get(ticker, ticker)))
+    try:
+        r = j["chart"]["result"][0]
+        off = r["meta"].get("gmtoffset", -18000)
+        adj = r["indicators"]["adjclose"][0]["adjclose"]
+        return {datetime.fromtimestamp(t + off, timezone.utc).strftime("%Y-%m-%d"): v for t, v in zip(r["timestamp"], adj) if v}
+    except Exception:
+        return {}
 
 
 def dia(ts):
@@ -286,7 +326,7 @@ def main():
         return 1
     ultima = max(max(h) for h in hist.values())
 
-    filas, series, velas = [], {}, {}
+    filas, series, orig = [], {}, {}
     for t, h in hist.items():
         p = pan[t]
         fechas = sorted(h)
@@ -319,11 +359,69 @@ def main():
                   "cap": fi.get("cap") or None, "op_pct": round(con_op_ano / min(250, len(vols)), 2)})
         filas.append(m)
         series[t] = {f: h[f][0] for f in fechas}
-        dec = 2 if cier[-1] < 100 else 1
-        velas[t] = {"t": t, "fechas": fop, "o": [round(h[f][2], dec) for f in fop], "h": [round(h[f][3], dec) for f in fop],
-                    "l": [round(h[f][4], dec) for f in fop], "c": [round(h[f][0], dec) for f in fop], "v": [h[f][1] for f in fop]}
 
-    filas.sort(key=lambda x: (x["panel"] != "lider", -(x["monto20"] or 0)))
+    # ---------- CEDEARs ----------
+    cpan = cedears_panel()
+    print(f"CEDEARs en el panel: {len(cpan)}")
+    candidatos = sorted((t for t in cpan if t not in pan), key=lambda t: (t != "SPY", -cpan[t]["monto_hoy"]))
+    spy, cd_filas = {}, []
+    for t in candidatos:
+        h = historia(t, desde, hasta)
+        time.sleep(0.2)
+        if not h:
+            continue
+        fechas = sorted(h)
+        vols = [h[f][1] for f in fechas]
+        con_op_ano = sum(1 for x in vols[-250:] if x > 0)
+        fop = [f for f in fechas if h[f][1] > 0]
+        if t == "SPY":
+            spy = {f: h[f][0] for f in fop}
+        montos = [h[f][0] * h[f][1] for f in fop]
+        m20 = sum(montos[-20:]) / max(1, len(montos[-20:]))
+        # universo: CEDEARs que operan casi todos los días y con al menos $ 30 millones por día en promedio
+        if con_op_ano < 150 or m20 < 30e6 or len(fop) < 60 or sum(1 for x in vols[-20:] if x > 0) < 10:
+            continue
+        if (datetime.strptime(ultima, "%Y-%m-%d") - datetime.strptime(fechas[-1], "%Y-%m-%d")).days > 10:
+            continue
+        if fechas[-1] not in fop:
+            fop.append(fechas[-1])
+            montos.append(0)
+        cier = [h[f][0] for f in fop]
+        cc = a_valor(ccl, fop)
+        m = metricas(fop, cier, montos, cc, a_valor(spy, fop), anio_ant)
+        es_etf = t in ETF
+        m.update({"t": t, "nombre": ETF.get(t) or NOM.get(t) or t, "sector": "ETF" if es_etf else SECTOR_CD.get(t, "Exterior"),
+                  "panel": "cedear", "etf": es_etf, "monto_hoy": cpan[t]["monto_hoy"], "cap": None,
+                  "op_pct": round(con_op_ano / min(250, len(vols)), 2)})
+        p = cpan[t]
+        m["ccl_impl"] = round(p["ars"] / p["cable"], 2) if p["op"] and p["op_c"] and p["ars"] and p["cable"] else None
+        m["_liq"] = bool(m["ccl_impl"] and p["monto_hoy"] >= 5e6 and p["monto_c"] >= 2000)
+        # la acción original en dólares (Yahoo Finance)
+        und = yahoo(t)
+        time.sleep(0.3)
+        vu = {}
+        if len(und) > 60:
+            fu = sorted(und)
+            cu = [und[f] for f in fu]
+            for k, n in (("m", 21), ("t", 63), ("a12", 252)):
+                m["o_" + k] = r4(rend(cu, n))
+            m["o_ytd"] = r4(rend_desde(fu, cu, anio_ant))
+            m["o_fecha"] = fu[-1]
+            vu = {"fechas": fu, "c": [round(x, 4) for x in cu]}
+        if vu:
+            orig[t] = vu
+        cd_filas.append(m)
+    # CCL implícito de cada CEDEAR contra la mediana de los más líquidos
+    liq = sorted(x["ccl_impl"] for x in cd_filas if x["_liq"])
+    med = (liq[len(liq) // 2] if len(liq) % 2 else (liq[len(liq) // 2 - 1] + liq[len(liq) // 2]) / 2) if liq else None
+    for x in cd_filas:
+        r = x["ccl_impl"] / med if x["ccl_impl"] and med else None
+        x["ccl_dev"] = r4(r - 1) if r and 0.6 < r < 1.6 else None
+        del x["_liq"]
+    filas += cd_filas
+    print(f"CEDEARs incluidos: {len(cd_filas)}, CCL implícito mediano {med}")
+
+    filas.sort(key=lambda x: ({"lider": 0, "general": 1, "cedear": 2}[x["panel"]], -(x["monto20"] or 0)))
     # referencias: Merval y CCL en el mismo período
     ref = {}
     fm = sorted(merval)
@@ -339,10 +437,12 @@ def main():
                       **{"r_" + k: r4(rend(cc, n)) for k, n in (("d", 1), ("s", 5), ("m", 21), ("t", 63), ("a12", 252))},
                       "r_ytd": r4(rend_desde(fc, cc, anio_ant))}
 
+    if med:
+        ref["ccl_cedears"] = {"valor": round(med, 2)}
     salida = {"actualizado": hoy.strftime("%Y-%m-%dT%H:%M%z"), "ultima_rueda": ultima, "anio_base": anio_ant,
-              "fuente": "BYMA (series diarias ajustadas, 24 hs, y ficha técnica), CCL AL30/AL30C y MSCI Merval del sitio",
+              "fuente": "BYMA (series diarias ajustadas, 24 hs, y ficha técnica), CCL AL30/AL30C, MSCI Merval del sitio y Yahoo Finance (acción original de cada CEDEAR)",
               "referencias": ref, "acciones": filas}
-    todas = sorted({f for s in series.values() for f in s})
+    todas = sorted({f for s in series.values() for f in s})     # solo acciones argentinas
     ser = {"fechas": todas, "cierres": {t: [s.get(f) for f in todas] for t, s in series.items()},
            "merval": a_valor(merval, todas), "ccl": [r4(x, 2) for x in a_valor(ccl, todas)]}
     os.makedirs(DATA, exist_ok=True)
@@ -350,17 +450,22 @@ def main():
         json.dump(salida, fh, ensure_ascii=False, separators=(",", ":"))
     with open(os.path.join(DATA, "series.json"), "w", encoding="utf-8") as fh:
         json.dump(ser, fh, ensure_ascii=False, separators=(",", ":"))
-    # velas diarias de cada acción, para la ficha técnica (se borran las de acciones que salieron del universo)
-    dv = os.path.join(DATA, "velas")
-    os.makedirs(dv, exist_ok=True)
-    for f in os.listdir(dv):
-        if f.endswith(".json") and f[:-5] not in velas:
-            os.remove(os.path.join(dv, f))
-    for t, x in velas.items():
-        with open(os.path.join(dv, t + ".json"), "w", encoding="utf-8") as fh:
+    # Las velas de la ficha las baja la página directo de BYMA. Acá se guarda solo lo que BYMA no tiene:
+    # la acción original de cada CEDEAR (Yahoo) y el dólar cable del AL30, para la comparación.
+    shutil.rmtree(os.path.join(DATA, "velas"), ignore_errors=True)       # formato anterior
+    do = os.path.join(DATA, "orig")
+    os.makedirs(do, exist_ok=True)
+    for f in os.listdir(do):
+        if f.endswith(".json") and f[:-5] not in orig:
+            os.remove(os.path.join(do, f))
+    for t, x in orig.items():
+        with open(os.path.join(do, t + ".json"), "w", encoding="utf-8") as fh:
             json.dump(x, fh, ensure_ascii=False, separators=(",", ":"))
+    fc2 = [f for f in sorted(ccl) if f >= todas[0]] if todas else sorted(ccl)
+    with open(os.path.join(DATA, "ccl.json"), "w", encoding="utf-8") as fh:
+        json.dump({"fechas": fc2, "ccl": [round(ccl[f], 2) for f in fc2]}, fh, separators=(",", ":"))
     lid = sum(1 for f in filas if f["panel"] == "lider")
-    print(f"Listo: {len(filas)} acciones ({lid} del panel líder), última rueda {ultima}.")
+    print(f"Listo: {len(filas)} especies ({lid} del panel líder, {len(cd_filas)} CEDEARs), última rueda {ultima}.")
     return 0
 
 

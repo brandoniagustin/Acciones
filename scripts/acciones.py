@@ -27,7 +27,7 @@ MERVAL_URL = "https://raw.githubusercontent.com/brandoniagustin/Merval-Rofex20/M
 INFO = {
     "GGAL": ("Grupo Galicia", "Bancos"), "BMA": ("Banco Macro", "Bancos"), "BBAR": ("BBVA Argentina", "Bancos"),
     "SUPV": ("Supervielle", "Bancos"), "BPAT": ("Banco Patagonia", "Bancos"), "BHIP": ("Banco Hipotecario", "Bancos"),
-    "GBAN": ("Banco Ciudad", "Bancos"), "VALO": ("Grupo Valores", "Servicios financieros"), "BYMA": ("BYMA", "Servicios financieros"),
+    "GBAN": ("Naturgy BAN", "Petróleo y gas"), "VALO": ("Banco de Valores", "Bancos"), "BYMA": ("BYMA", "Servicios financieros"),
     "A3": ("A3 Mercados", "Servicios financieros"), "MTR": ("Matba Rofex", "Servicios financieros"),
     "YPFD": ("YPF", "Petróleo y gas"), "PAMP": ("Pampa Energía", "Energía"), "TGSU2": ("TGS", "Petróleo y gas"),
     "TGNO4": ("TGN", "Petróleo y gas"), "CEPU": ("Central Puerto", "Energía"), "EDN": ("Edenor", "Energía"),
@@ -46,13 +46,13 @@ INFO = {
     "TECO2": ("Telecom Argentina", "Telecomunicaciones"), "CVH": ("Cablevisión Holding", "Telecomunicaciones"),
     "HARG": ("Holcim Argentina", "Materiales"), "AUSO": ("Autopistas del Sol", "Infraestructura"), "OEST": ("Grupo Concesionario del Oeste", "Infraestructura"),
     "CELU": ("Celulosa Argentina", "Materiales"), "RICH": ("Laboratorios Richmond", "Salud"), "DYCA": ("Dycasa", "Construcción"),
-    "FIPL": ("Fiplasto", "Materiales"), "GAMI": ("Boldt Gaming", "Industria"), "GARO": ("Garovaglio y Zorraquín", "Holdings"),
+    "FIPL": ("Fiplasto", "Materiales"), "GAMI": ("B-Gaming", "Consumo"), "GARO": ("Garovaglio y Zorraquín", "Holdings"),
     "IEB": ("IEB Construcciones", "Construcción"), "POLL": ("Polledo", "Construcción"), "RIGO": ("Rigolleau", "Materiales"),
     "ROSE": ("Instituto Rosenbusch", "Salud"), "PATR": ("Patricios", "Holdings"), "DOME": ("Domec", "Consumo"),
-    "HSAT": ("Hispasat", "Telecomunicaciones"), "ECOG": ("Ecogas", "Petróleo y gas"), "RAGH": ("Raghsa", "Inmobiliarias"), "CVHB": ("Cablevisión Holding B", "Telecomunicaciones"),
-    "BRIO": ("Banco Santander Argentina", "Bancos"), "EDLH": ("Edelap Holding", "Energía"), "GCLA": ("Grupo Clarín", "Medios"),
-    "ESME": ("Esmeralda", "Otros"), "MOLI5": ("Molinos Río de la Plata", "Consumo"), "REIT": ("Reit Arg", "Inmobiliarias"),
-    "ATGS": ("Antigua Grupo", "Otros"), "HSIM": ("Hidroeléctrica Simón", "Energía"), "COUR": ("Colorín", "Materiales"),
+    "HSAT": ("Holdsat", "Otros"), "ECOG": ("Ecogas Inversiones", "Petróleo y gas"), "RAGH": ("Raghsa", "Inmobiliarias"), "CVHB": ("Cablevisión Holding B", "Telecomunicaciones"),
+    "BRIO": ("Banco Santander Argentina", "Bancos"), "EDLH": ("Edesal Holding", "Energía"), "GCLA": ("Grupo Clarín", "Medios"),
+    "ESME": ("Esmeralda", "Otros"), "MOLI5": ("Molinos Río de la Plata", "Consumo"),
+    "ATGS": ("Antigua Grupo", "Otros"), "HSIM": ("Hidroeléctrica Simón", "Energía"), "COUR": ("Continental Urbana", "Inmobiliarias"),
 }
 
 
@@ -166,10 +166,22 @@ def historia(ticker, desde, hasta):
     return out
 
 
+def ultimo_balance(ticker):
+    """Último balance presentado (fecha de cierre, fecha de presentación y link al PDF), según BYMA."""
+    j = json_de("POST", BYMA + "bnown/seriesHistoricas/balances", json={"symbol": ticker}) or {}
+    L = [x for x in (j.get("data") or []) if x.get("balancesFechaEstadoContable")]
+    if not L:
+        return {}
+    x = max(L, key=lambda x: (x["balancesFechaEstadoContable"], x.get("balancesFechaPresentacion") or ""))
+    return {"bal_fin": x["balancesFechaEstadoContable"][:10], "bal_pres": (x.get("balancesFechaPresentacion") or "")[:10],
+            "bal_url": x.get("balancesArchivo")}
+
+
 def ficha(ticker):
     j = json_de("POST", BYMA + "bnown/fichatecnica/especies/general", json={"symbol": ticker}) or {}
     d = (j.get("data") or [{}])[0] or {}
-    return {"emisor": d.get("emisor"), "cap": d.get("capitalizacion"), "lider": d.get("lider")}
+    return {"emisor": d.get("emisor"), "cap": d.get("capitalizacion"), "lider": d.get("lider"),
+            "tipo": d.get("tipoEspecie"), "ins": d.get("insType")}
 
 
 def ccl_hist():
@@ -260,6 +272,18 @@ def rsi(c, n=14):
     return 100.0 if baj == 0 else 100 - 100 / (1 + sub / baj)
 
 
+def sin_saltos(c):
+    """CEDEARs: cuando cambia el ratio de conversión, la serie de BYMA pega un salto que no es real.
+    Si un día el precio se multiplica por más de 1,8 o se divide por más de 1,8, se reescala la historia anterior."""
+    c = list(c)
+    for i in range(len(c) - 1, 0, -1):
+        q = c[i] / c[i - 1] if c[i - 1] else 1
+        if q > 1.8 or q < 1 / 1.8:
+            for k in range(i):
+                c[k] *= q
+    return c
+
+
 def r4(x, d=4):
     return None if x is None else round(x, d)
 
@@ -346,10 +370,16 @@ def main():
         montos = [h[f][0] * h[f][1] for f in fop]
         m = metricas(fop, cier, montos, a_valor(ccl, fop), a_valor(merval, fop), anio_ant)
         fi = ficha(t)
+        if not fi.get("tipo"):          # un segundo intento, para no dejar afuera una acción por un corte
+            time.sleep(2)
+            fi = ficha(t)
         time.sleep(0.2)
         nom, sector = INFO.get(t, (None, "Otros"))
-        if not nom and not fi.get("emisor"):
-            continue        # sin ficha en BYMA: no es una acción común (fideicomisos y otras especies)
+        # solo acciones: BYMA informa el tipo de especie en la ficha técnica. Sin ficha (FCI cerrados como REIT,
+        # fideicomisos y otras especies que aparecen en el panel) o con otro tipo, queda afuera.
+        if fi.get("tipo") != "Acciones" and fi.get("ins") != "EQUITY":
+            print(f"{t}: no figura como acción en BYMA ({fi.get('tipo')}), se excluye.")
+            continue
         if not nom:
             e = (fi.get("emisor") or t).title()
             for suf in (" S.A.", " S.A", " Sa", " Saic", " S.A.I.C.", " Saicyf"):
@@ -357,6 +387,8 @@ def main():
             nom = e.strip()
         m.update({"t": t, "nombre": nom, "sector": sector, "panel": p["panel"], "monto_hoy": p["monto_hoy"],
                   "cap": fi.get("cap") or None, "op_pct": round(con_op_ano / min(250, len(vols)), 2)})
+        m.update(ultimo_balance(t))
+        time.sleep(0.2)
         filas.append(m)
         series[t] = {f: h[f][0] for f in fechas}
 
@@ -386,7 +418,7 @@ def main():
         if fechas[-1] not in fop:
             fop.append(fechas[-1])
             montos.append(0)
-        cier = [h[f][0] for f in fop]
+        cier = sin_saltos([h[f][0] for f in fop])
         cc = a_valor(ccl, fop)
         m = metricas(fop, cier, montos, cc, a_valor(spy, fop), anio_ant)
         es_etf = t in ETF
@@ -407,6 +439,7 @@ def main():
                 m["o_" + k] = r4(rend(cu, n))
             m["o_ytd"] = r4(rend_desde(fu, cu, anio_ant))
             m["o_fecha"] = fu[-1]
+            m["o_precio"] = round(cu[-1], 4)      # último cierre de la original (para los ratios)
             vu = {"fechas": fu, "c": [round(x, 4) for x in cu]}
         if vu:
             orig[t] = vu
